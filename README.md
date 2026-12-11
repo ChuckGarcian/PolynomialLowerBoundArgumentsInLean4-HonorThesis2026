@@ -1,0 +1,1 @@
+# PolynomialLowerBoundArgumentsInLean4-HonorThesis2026
