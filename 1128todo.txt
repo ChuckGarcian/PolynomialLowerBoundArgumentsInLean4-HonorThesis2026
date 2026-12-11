@@ -1,0 +1,4 @@
+TODO:
+
+- in 'theorem_main.lean' implement theorem translate_q_to_continous_func_with_alternating_behavior
+- Write latex explination of parity

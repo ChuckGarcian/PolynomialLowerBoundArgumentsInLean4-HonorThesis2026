@@ -1,0 +1,81 @@
+1. Tactic: convert
+
+example : basicSymmetric.IsSymmetric := by
+  convert psum_isSymmetric (Fin 2) Int 2
+  simp +locals [psum]
+
+2. +locals
+
+Replaces with defn's from local context
+
+3. congrArg
+
+Prove an equality of two function outputs by showing their inputs are the same.  
+
+4. Tactic: change
+
+  changes the goal using definitionally equal equality
+
+5. Conv mode: enter [*]
+
+  Enters goal while in conv mode and enters '*' into the hypothesis.
+
+  Example: 
+
+  theorem thm1 : ∀ p : MvPolynomial σ Int, MvPolynomial.IsSymmetric p → p = (symmetrization' (q:=p)) := by
+  intro p hs
+
+  -- Simplify into definitions
+  simp [symmetrization']
+  -- simp [MvPolynomial.IsSymmetric] at hs
+
+  -- Simpilify summation into a sum of p's
+  conv=>
+    rhs
+    conv=>
+      rhs
+      enter [π]
+      rw [(symmInv (p := p) (π:=π)) hs]
+
+6. Tactic: trace_state 
+
+  Debuging -- traces the current infoview state
+
+7. norm_cast
+
+8. push_cast
+
+  Moves casts inward in the goal
+
+9. refine ⟨{ivtw}, ?_⟩
+
+  Syntatic sugar for exact, except it leaves certain variables unsolved for. 
+  Like apply
+
+10. apply_fun
+
+    Given some equality goal, say a = b, apply_fun f shall replace the goal with f a = f b
+
+11. gcongr 
+
+    Applies "generalized congruence" rules to recursively reduce a goal of form ⊢ R (f a₁ ... aₙ) (f b₁ ... bₙ) to (possibly multiple) goal(s) ⊢ Rᵢ aᵢ bᵢ, keeping only the distinct pairs aᵢ ≠ bᵢ, where Rᵢ is a possibly different relation (depending on the precise rule)
+
+12. linarith and nlinarith
+
+  Prove's the goal for equality and ineqluality statements for linear expressions by showing contradiction in the negation of the goal. nlarith is for non-linear case.
+
+13. field_simp
+  Cleans up fractions. Very helpfull
+
+14. rify
+  Casts integers into reals in equality/inequality hypothesis
+
+15. split
+
+16. specialize 
+
+  if a hypothesis is a forall statement, one can call upon specialize to turn deconstruct it provided he has a member witness.
+
+17. Subst
+  
+  Let the infoview contain hypohtesis ha : x = y and hb : x ∈ A, then subst i deletes ha and leaves hb as y ∈ A.
