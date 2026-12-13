@@ -237,7 +237,7 @@ lemma max_abs_deriv_ge_secant_slopes
         have hfd : DifferentiableOn ℝ f (Set.Ioo i w) := hfd.differentiableOn
 
         /- By the mean value theorem applied to the case i < w, we get ''candidate ∈ ℝ'
-        such that candidate ∈ (w, i) and such that f`(candidate) = (f i - f w)/ (i - w). -/
+        such that candidate ∈ (w, i) and such that f`(candidate) = (f i - f w) / (i - w). -/
         obtain ⟨candidate, h_can_int, h_can⟩ := exists_deriv_eq_slope f h hfc hfd
 
         /- We will now show our candidate works. -/
@@ -526,3 +526,47 @@ theorem markov_inequality_cor
   rw [ge_iff_le]
   rw [Nat.cast_comm n c]
   exact main
+
+
+/-
+
+Hi Will,
+
+Hope you’re doing well! I wanted to follow up on our conversation about a recommendation letter for UT’s integrated CS master’s program. My application is due January 5, and the program administrators will reach out to you directly about the letter. I just wanted to give you a heads-up so you know to expect their email.
+
+Thanks so much for your help and for mentoring me this semester. I’ve learned so much working with you on the thesis! I’ll send you it along to the necessary people, when it (of which I am very nearly done).
+
+Cheers,
+Chuck
+
+should be reaching out to you about my recmendation
+
+UT’s integrated CS master’s program
+Thanks again for all your help with my thesis! I’m applying to , and the department gave me an extension on the recommender nomination deadline. Would you be willing to write a letter of recommendation for me?
+
+Since you supervised my independent study and advised my thesis, I thought you’d be in a good position to speak to how my research developed. If you’re up for it, I’d be happy to send you my CV and a short summary of what I’m applying for.
+
+Thanks!
+Chuck
+
+----
+
+Hi Nick,
+
+Thanks again for being on undergrad thesis comitee -- my defense was very fun and auxirarting haha!
+
+I’m applying to the UTCS integrated 5 year master’s program and wanted to ask if you’d Would you be willing to be a recommender for my application.
+
+
+
+be willing to write me a letter of recommendation.
+
+
+Since you’ve seen my work in Quantum Information Theory and at my defense, I thought you’d be a good person to ask.
+
+My application is due January 5. If you’re able to write a letter, the program administrators will reach out to you directly, and I’d be happy to send you my CV or any other information you might need.
+
+Thanks!
+Chuck
+
+-/

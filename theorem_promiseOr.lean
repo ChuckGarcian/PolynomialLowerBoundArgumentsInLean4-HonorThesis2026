@@ -100,27 +100,17 @@ axiom markov_inequality_cor
 
   /- Assumptions -/
   (hp_bounded : ∀ x : Fin n → ℝ, (∀ i, (x i = 0 ∨ x i = 1)) → 0 ≤ Polynomial.eval (∑ i, x i) q ∧ Polynomial.eval (∑ i, x i) q ≤ 1)
-  -- (∀ x : Fin n → ℝ, Polynomial.eval (x : ℝ) p ≤ 1)) -- TODO: Mean value theorem
-
-  -- (hp_max_val : ∀ x ∈ Set.Icc (α:=ℝ) 0 1, c ≥ p.derivative.eval x)
   (hp_max_val : IsMaxOn p.derivative.eval (Set.Icc 0 n) c)
 
   /- Conclusion -/
-  : p.natDegree ≥ √((n*(q.derivative.eval c))/(1 + (q.derivative.eval c))) := by
+  : p.natDegree ≥ √((n*(q.derivative.eval c))/(1 + (q.derivative.eval c))) := by sorry
 
-  have : (∀ α ∈ Set.Icc 0 (n : ℝ), f α ∈ Set.Icc (-β) (β + 1))
+  -- have : (∀ α ∈ Set.Icc 0 (n : ℝ), f α ∈ Set.Icc (-β) (β + 1))
   /- By Lemma 1, we have f(a) ∈ [−f′(c)/2, 1 + f′(c)/2] for a ∈ [0,n]. -/
 
   /- By Markov brothers' inequality, deg(f) ≥ √(f(x)′/m_sec) for any x ∈ [0, n]. -/
 
   /- Therefore, put m_sec = (1 + f′(c))/n, and thus deg(f) ≥ √(n·f′(c)/(1 + f′(c))). This completes the proof. ■ -/
-
-#check exists_deriv_eq_slope
-
-variable (hs : IsCompact (Set.Icc 0 (n:ℝ)))
-variable (hnem : (Set.Icc 0 (n:ℝ)).Nonempty)
-
-#check IsCompact.exists_isMaxOn (α := ℝ) (β := ℝ) (s := Set.Icc 0 (n:ℝ)) isCompact_Icc hnem (f := p.derivative.eval) (p.derivative.continuousOn)
 
 /- If P is a polynomial such that P approximates Promise Or, then P has degree at
 least √n/2. -/
@@ -142,14 +132,7 @@ theorem main_promise_or_lower_bound
   lemma, we obtain q ∈ ℝ[X] such that q agrees with P on Boolean inputs and such that
   deg(q) ≤ deg(P).
   -/
-  obtain ⟨q, hq⟩ := mlsym_exists_univariate n P hsym hml
-  have hqdeg : q.natDegree ≤ P.totalDegree := by
-    let fz := fun x : Fin n => (0 : ℝ)
-    have t1 : ∀ i : Fin n, fz i = 0 ∨ fz i = 1 := by
-      intro i
-      left
-      rfl
-    exact (hq fz t1).right
+  obtain ⟨q, hq_eq_p, hq_deg_leq_p⟩ := mlsym_exists_univariate n P hsym hml
 
   /-
   Since q is a univariate polynomial that agrees with P on all bit strings, we get
@@ -158,28 +141,44 @@ theorem main_promise_or_lower_bound
   have hqapprox : uapproximates_promise_or (n := n) q := by
     constructor
     · intro x hx
-      rw [(hq x hx.left).left]
+      rw [hq_eq_p x hx.left]
       exact hp.approx x hx
     · intro x hx
-      rw [(hq x hx).left]
+      rw [hq_eq_p x hx]
       have hb := hp.bounded x
       exact ⟨hb.right, hb.left⟩
 
-  /- dq/dx (x) obtains a maximum on the interval [0, 1]; call it c. -/
+  /- dq/dx (x) obtains a maximum on the interval [0, n]; call it c. -/
   have h_is_nonempty : (Set.Icc 0 (n:ℝ)).Nonempty := by refine ⟨0, le_refl 0, ?_⟩; positivity
-  obtain ⟨c, hc_in_set, hc_is_max⟩ := IsCompact.exists_isMaxOn (α := ℝ) (β := ℝ) (s := Set.Icc 0 (n:ℝ)) isCompact_Icc h_is_nonempty (f := q.derivative.eval) (q.derivative.continuousOn)
+  obtain ⟨c, hc_in_set, hc_is_max⟩ := IsCompact.exists_isMaxOn (α := ℝ)
+                                                               (β := ℝ)
+                                                               (s := Set.Icc 0 (n:ℝ))
+                                                               (hs := isCompact_Icc)
+                                                               (ne_s := h_is_nonempty)
+                                                               (f := q.derivative.eval)
+                                                               (hf := q.derivative.continuousOn)
 
   /- Therefore, by the Markov brothers' inequality, the q degree is bounded below
   by this maximum c. -/
-  have q_deg_lower_bound_mkv : q.natDegree ≥ √(n * (q.derivative.eval c) / (1 + (q.derivative.eval c))) := markov_inequality_cor q n hc_in_set hqapprox.bounded hc_is_max
+  have q_deg_lower_bound_mkv : q.natDegree ≥ √(n * (q.derivative.eval c) / (1 + (q.derivative.eval c))) :=
+                          markov_inequality_cor (c := c)
+                                                (p := q)
+                                                (n := n)
+                                                (max_val := hc_in_set)
+                                                (hp_bounded := hqapprox.bounded)
+                                                (hp_max_val := hc_is_max)
   have hab : 0 < (1 : ℝ) := by norm_num
 
   /- Moreover, a lower bound on c is given by the mean value theorem. In particular,
   let's prove c ≥ 1/3. -/
   have hc_lower_bound : q.derivative.eval c ≥ 1/3 := by
 
-    /- By the mean value theorem, there is α ∈ ℝ such that 0 ≤ α ≤ 1 and α satisfies f′(α) = f(1) - f(0). -/
-    obtain ⟨α, hα⟩ := exists_deriv_eq_slope q.eval hab (q.continuousOn (s := Set.Icc (0:ℝ) (1:ℝ))) (q.differentiableOn (s := Set.Ioo 0 1))
+    /- By the mean value theorem, there is α ∈ ℝ such that 0 < α < 1 and α satisfies f′(α) = f(1) - f(0). -/
+    obtain ⟨α, hα⟩ := exists_deriv_eq_slope (f:= q.eval)
+                                            (hab:= hab)
+                                            (hfc := q.continuousOn (s := Set.Icc 0 1))
+                                            (hfd := q.differentiableOn (s := Set.Ioo 0 1))
+
 
     /- But the derivative at α is bounded below by ⅓: p′(α) ≥ ⅓ -/
     have deriv_lower_bound : deriv (fun x ↦ Polynomial.eval x q) α ≥ 1/3 := by
@@ -204,7 +203,7 @@ theorem main_promise_or_lower_bound
         exact t4.right
         exact t2
 
-      have hq_lower : Polynomial.eval 1 q ≥ 2/3 := by sorry
+      have hq_lower : Polynomial.eval 1 q ≥ 2/3 := by grind?
 
       simp only [sub_zero, div_one] at hα
 

@@ -78,8 +78,8 @@ lemma lma_split_sum
   (x : Fin n → ℕ)
   (A : Finset (Finset (Fin n)))
   (ha : A = T.filter (fun L => ∀ i ∈ L, x i = 1)) :
-  ∑ s ∈ T, F s x =
-    (∑ s ∈ (T \ A), F s x) + (∑ s ∈ A, F s x) := by
+  ∑ s ∈ T, ∏ i ∈ s, x i =
+    (∑ s ∈ (T \ A), ∏ i ∈ s, x i) + (∑ s ∈ A, ∏ i ∈ s, x i) := by
   apply symm
   apply Finset.sum_sdiff
   apply lma_subset; repeat' assumption
@@ -91,7 +91,7 @@ lemma lma_A_one
   (x : Fin n → ℕ)
   (A : Finset (Finset (Fin n)))
   (ha : A = T.filter (fun L => ∀ i ∈ L, x i = 1)) :
-  ∑ s₁ ∈ A, F s₁ x = ∑ s₁ ∈ A, 1 := by
+  ∑ s₁ ∈ A, ∏ i ∈ s₁, x i = ∑ s₁ ∈ A, 1 := by
   rw [sum_eq_sum_iff_of_le ?_]
   · intro L lh
     rw [← subset_iff_eq_of_card_le ?_] at ha
@@ -104,8 +104,8 @@ lemma lma_A_one
     exact Nat.le_of_eq (congrArg card (id (Eq.symm ha)))
 
   · intro L lh
-    suffices F L x = 1 by
-      set a:= F L x with h
+    suffices ∏ i ∈ L, x i = 1 by
+      set a:= ∏ i ∈ L, x i with h
       apply le_of_eq_of_le this
       simp
 
@@ -125,7 +125,7 @@ lemma lma_TdiffA_ze
   (g : Fin n → ℕ)
   (hg : ∀ i : Fin n, g i = 0 ∨ g i = 1)
   (ha : A = T.filter (fun L => ∀ i ∈ L, g i = 1)) :
-  ∑ s₁ ∈ T \ A, F s₁ g = ∑ s₁ ∈ T \ A, 0 := by
+  ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, g i = ∑ s₁ ∈ T \ A, 0 := by
   /-F is the product function of the elements of the S-/
   apply Finset.sum_congr rfl
   classical
@@ -143,13 +143,13 @@ lemma lma0
   (hx : ∀ i, x i = 0 ∨ x i = 1)
   (A : Finset (Finset (Fin n)))
   (ha : A = T.filter (fun L => ∀ i ∈ L, x i = 1)) :
-  ∑ s₁ ∈ T \ A, F s₁ x + ∑ s₂ ∈ A, F s₂ x =
+  ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, x i + ∑ s₂ ∈ A, ∏ i ∈ s₂, x i =
     (∑ s₂ ∈ A, 1) + (∑ s₁ ∈ (T \ A), 0) := by
 
   /- Lets first prove that -/
-  have hs₁ : ∑ s₁ ∈ T \ A, F s₁ x = ∑ s₁ ∈ T \ A, 0 := by
+  have hs₁ : ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, x i = ∑ s₁ ∈ T \ A, 0 := by
     exact lma_TdiffA_ze T A x hx ha
-  have hs₂ : ∑ s₂ ∈ A, F s₂ x = ∑ s₂ ∈ A, 1 := by
+  have hs₂ : ∑ s₂ ∈ A, ∏ i ∈ s₂, x i = ∑ s₂ ∈ A, 1 := by
     exact lma_A_one T x A ha
 
   /- Using the above, we get-/
@@ -165,11 +165,11 @@ lemma lma1
   (hx : ∀ i, x i = 0 ∨ x i = 1)
   (A : Finset (Finset (Fin n)))
   (ha : A = T.filter (fun L => ∀ i ∈ L, x i = 1)) :
-  ∑ s₁ ∈ T \ A, F s₁ x + ∑ s₂ ∈ A, F s₂ x =
+  ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, x i + ∑ s₂ ∈ A, ∏ i ∈ s₂, x i =
     (∑ s₂ ∈ A, 1) := by
 
   calc
-    ∑ s₁ ∈ T \ A, F s₁ x + ∑ s₂ ∈ A, F s₂ x =
+    ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, x i + ∑ s₂ ∈ A, ∏ i ∈ s₂, x i =
         (∑ s₂ ∈ A, 1) + (∑ s₁ ∈ (T \ A), 0) := by
           apply lma0 T x hx A ha
     _ = (∑ s₂ ∈ A, 1) + 0 := by rw [sum_const_zero]
@@ -187,11 +187,10 @@ lemma lma_main0
   (ha : A = T.filter (fun L => ∀ i ∈ L, x i = 1)) :
   ∑ s ∈ T, ∏ y ∈ s, x y  = ∑ s₂ ∈ A, 1 := by
 
-  have : ∑ s ∈ T, F s x =
-      ∑ s₁ ∈ T \ A, F s₁ x + ∑ s₂ ∈ A, F s₂ x := by
+  have : ∑ s ∈ T, ∏ i ∈ s, x i =
+      ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, x i + ∑ s₂ ∈ A, ∏ i ∈ s₂, x i := by
     apply lma_split_sum T x A ha
 
-  unfold F at this
   rw [this]
   apply lma1
   repeat' assumption
@@ -202,7 +201,7 @@ lemma lma_main1
   (k : ℕ)
   (x : Fin n → ℕ)
   (hx : ∀ i, x i = 0 ∨ x i = 1) :
-  ∑ s ∈ (Finset.univ.powersetCard k), F s x =
+  ∑ s ∈ (Finset.univ.powersetCard k), ∏ i ∈ s, x i =
     Nat.choose (hammingNorm x) k := by
   classical
   let S : Finset (Fin n) := Finset.univ.filter (fun i => x i ≠ 0)
@@ -248,53 +247,72 @@ lemma lma_main1
 
 /- Elementary symmetric polynomials Proofs! -/
 
-/-Lemma: Characterization on symmetric multivariate polynomials evaluated at a boolean value:
+/-Lemma 1: Characterization on symmetric multivariate polynomials evaluated at a boolean value:
 Let p ∈ R[X₁, …, Xₙ] be the kth symmetric polynomial in n variables, then p evaluated at
-boolean string x of length n is equal to C(|x|, k), where |x| is the haming weight of x.
+boolean string x of length n is equal to Comb(|x|, k), where |x| is the hamming weight of x.
 -/
 lemma esymm_eval_eq_choose
+    /- Givens -/
     (n k : ℕ)
     (x : Fin n → ℝ)
-    (hx : ∀ i, x i = 0 ∨ x i = 1) :
-    MvPolynomial.eval x (MvPolynomial.esymm (Fin n) ℝ k) =
-      ((hammingNorm x).choose k : ℝ) := by
+
+    /- Assumptions -/
+    /- x is a binary string -/
+    (hx : ∀ i, x i = 0 ∨ x i = 1)
+
+    /- Conclusions -/
+    : MvPolynomial.eval x (MvPolynomial.esymm (Fin n) ℝ k) = ((hammingNorm x).choose k : ℝ) := by
   classical
 
-  let y : Fin n → ℕ := fun i => if x i = 1 then 1 else 0
+  /- Note: In this lemma, due to lean4's strictness about differentiating between ℝ and ℕ,
+  we will need a 'translation' between the input x of the type 'Real' and the input
+  x casted as the type 'Nat'. -/
 
-  have hy : ∀ i, y i = 0 ∨ y i = 1 := by
+  /- Epxand the definitions in the goal -/
+  rw [MvPolynomial.esymm]
+  simp only [map_sum, map_prod, MvPolynomial.eval_X]
+
+  /- Cast x into a natural number. -/
+  let x_cast_nat : Fin n → ℕ := fun i => if x i = 1 then 1 else 0
+
+  /- Shows our casted x is a binary string. -/
+  have hx_cast : ∀ i, x_cast_nat i = 0 ∨ x_cast_nat i = 1 := by
     intro i
-    dsimp [y]
+    dsimp [x_cast_nat]
     split
     · exact Or.inr rfl
     · exact Or.inl rfl
 
-  have hy_cast : ∀ i, (y i : ℝ) = x i := by
+  /- (1) x casted into Nat and x as Real are numerically identical. -/
+  have hx_cast_eq_x : ∀ i, (x_cast_nat i : ℝ) = x i := by
     intro i
     rcases hx i with hi | hi
-    · simp [y, hi]
-    · simp [y, hi]
+    · simp [x_cast_nat, hi]
+    · simp [x_cast_nat, hi]
 
-  have hnorm : hammingNorm y = hammingNorm x := by
+  /- (2) Since  both x as Nat and x as ℝ are numerically equal,
+  their hamming weights as Nat and as ℝ must also be equal. -/
+  have hnorm_nat_eq_real : hammingNorm x_cast_nat = hammingNorm x := by
     unfold hammingNorm
     apply congrArg Finset.card
     apply Finset.filter_congr
     intro i hi
-    rw [← hy_cast i]
+    rw [← hx_cast_eq_x i]
     simp only [Nat.cast_eq_zero]
     simp
 
+  /- Fact that e_k (x) = comb(|x|, k) ∈ ℕ, then casts the result to ℝ. -/
   have hcount := congrArg (fun m : ℕ => (m : ℝ))
-    (lma_main1 k y hy)
+    (lma_main1 k x_cast_nat hx_cast)
 
-  simp only [F, Nat.cast_sum, Nat.cast_prod, hy_cast, hnorm] at hcount
+  /- by (1) and (2), subsitute in the natural types in hcount for their real
+  casted counterparts. -/
+  simp only [Nat.cast_sum, Nat.cast_prod, hx_cast_eq_x, hnorm_nat_eq_real] at hcount
 
-  rw [MvPolynomial.esymm]
-  simp only [map_sum, map_prod, MvPolynomial.eval_X]
+  /- This gives the claim. ▪-/
   exact hcount
 
-
-/- Lemma: Every symmetric polynomial has a univariate counterpart: Let pₖ be the
+/- Lemma 2: Every symmetric polynomial has a univariate counterpart: Let pₖ be the
 kth symmetric polynomial in n variables. There exists polynomial qₖ satisfying
   1. p ≅(|x|) q
   2. deg (qₖ) ≤ deg (pₖ)
@@ -308,14 +326,14 @@ lemma esymm_exists_univariate (n k : ℕ) :
       q.natDegree ≤ k := by
 
   /- Let's prove ∃ q that satisfies the claim -/
-  /- Take q = (x)ᵣ * r! -/
+  /- Take q = (x)ᵣ/ r! -/
   let q := (1 / (k.factorial : ℝ)) • descPochhammer ℝ k
 
-  /- Let's prove that q = (x)ᵣ * r! works-/
+  /- Let's prove that q = (x)ᵣ /r! works-/
   /- A) First let's prove that deg(q) ≤ k -/
   have hdeg : q.natDegree ≤ k := by
 
-    /- Fact: deg (pq) ≤ deg (p) + deg(q) -/
+    /- Fact: deg (pq) ≤ -----deg (p) + deg(q) -/
     have hmul := Polynomial.natDegree_mul_le
       (p := descPochhammer (R := ℝ) k)
       (q := (k.factorial : Polynomial ℝ))
@@ -393,10 +411,18 @@ lemma mlSym_sum_expansion
   (hml : P ∈ MvPolynomial.restrictDegree (Fin n) ℝ 1) :
   ∃ a : Fin (P.totalDegree + 1) → ℝ,
     P = ∑ k ∈ (Finset.univ: Finset (Fin (P.totalDegree + 1))),
-      MvPolynomial.C (a k) * MvPolynomial.esymm (Fin n) ℝ k := by
-  sorry
+      MvPolynomial.C (a k) * MvPolynomial.esymm (Fin n) ℝ k := by sorry
+
+
 
 #check Finset.le_max'
+
+structure symmetric_uni {n : ℕ}
+    (p : MvPolynomial (Fin n) ℝ) (q : Polynomial ℝ) : Prop where
+  equality : ∀ x : Fin n → ℝ, (∀ i, x i = 0 ∨ x i = 1) →
+                Polynomial.eval (∑ i, x i) q = MvPolynomial.eval x p
+  bounded_degree:  q.natDegree ≤ p.totalDegree
+
 
 /- Theorem: Any symmetric, multlinear polynomial p can be written as a univariate polynomial
 whose deg is no more then p.
@@ -406,12 +432,7 @@ theorem mlsym_exists_univariate
   (P : MvPolynomial (Fin n) ℝ)
   (hsym : MvPolynomial.IsSymmetric P)
   (hml : P ∈ MvPolynomial.restrictDegree (Fin n) ℝ 1) :
-  ∃ Q : Polynomial ℝ,
-      (∀ x : Fin n → ℝ,
-        (∀ i, x i = 0 ∨ x i = 1) →
-        Polynomial.eval (∑ i, x i) Q =
-          MvPolynomial.eval x P ∧
-      Q.natDegree ≤ P.totalDegree) := by
+  ∃ Q : Polynomial ℝ, symmetric_uni P Q := by
 
   /-(1) Since p is ML and Sym we get {a₁, …, aₙ} s.t p = ∑ aₖ pₖ where pₖ is the k'th
   symmetric polynomial -/
@@ -501,12 +522,22 @@ theorem mlsym_exists_univariate
     apply HevalHammingWeightAtIndex
 
   /- Now give it to lean -/
-  apply Exists.intro
-  case w =>
-    exact Q
+  refine ⟨Q , ?_⟩
 
-  case h =>
-    intro x hx
-    constructor
-    exact hp_eq_q_bool x hx
-    exact hsumdeg_leq
+  /- Construct instance of 'symmetric_uni' struct with our chosen polynomials
+  and equality proofs. -/
+  constructor
+  intro x hx
+  exact hp_eq_q_bool x hx
+  exact hsumdeg_leq
+
+
+
+
+
+  -- apply Exists.intro
+
+  -- case w =>
+  --   exact Q
+
+  -- case h =>

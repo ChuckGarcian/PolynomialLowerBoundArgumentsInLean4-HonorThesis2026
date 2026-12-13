@@ -12,6 +12,25 @@ Replaces with defn's from local context
 
 Prove an equality of two function outputs by showing their inputs are the same.  
 
+In particular, given a function f: F -> F and a, b : F, and a proof that a = b, then congArg is proof that f a = f b.
+
+This usefull if we are trying to prove that something containg a and something containg b are equal. 
+
+Example: In `multlinear_symmetric.lean` in lemma `esymm_eval_eq_choose`, we have 
+the following:
+
+  have hcount := congrArg (fun m : ℕ => (m : ℝ))
+      (lma_main1 k x_cast_nat hx_cast)
+
+Here, lma_main1 is 
+
+  lma_main1 {n : ℕ} (k : ℕ) (x : Fin n → ℕ) (hx : ∀ (i : Fin n), x i = 0 ∨ x i = 1) :
+    ∑ s ∈ powersetCard k Finset.univ, ∏ i ∈ s, x i = (hammingNorm x).choose k
+
+So, this is basically showing the natural numebr casted version is also true for the 
+real casted version.
+
+
 4. Tactic: change
 
   changes the goal using definitionally equal equality
@@ -79,3 +98,5 @@ Prove an equality of two function outputs by showing their inputs are the same.
 17. Subst
   
   Let the infoview contain hypohtesis ha : x = y and hb : x ∈ A, then subst i deletes ha and leaves hb as y ∈ A.
+
+  
