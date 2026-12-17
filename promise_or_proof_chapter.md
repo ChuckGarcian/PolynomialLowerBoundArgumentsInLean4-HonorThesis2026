@@ -6,11 +6,11 @@ In this section, we discuss and prove a corollary of the Markov brothers' lower 
 
 --------------------------------------------------------------------------------
 
-The central object this section is markov brother's inequality, which states that If a polynomial with real coefficients p is bounded to a rectangular box, [y₀, y₁], [x₀, x₁], then it is upper bounded by the derivative. Conversely, how big the derivative gets is lower bounded by its degree: A polynomial in a box can only move so fast.
+The central object this section is markov brother's inequality, which states that If a polynomial with real coefficients p is bounded to a rectangular box, [$y_0$, $y_1$], [$x_0$, $x_1$], then it is upper bounded by the derivative. Conversely, how big the derivative gets is lower bounded by its degree: A polynomial in a box can only move so fast.
 
 Before we prove the cororaly, we first must prove the following lemma.
 
-Let $w\in [0, n]$ be a fixed number. Then the maximum derivative magnitude is atleast as big as any slope of a secant line formed by w and any arbitrary integer $j \in \{0, 1, …, n\}$.
+Let $w\in [0, n]$ be a fixed number. Then the maximum derivative magnitude is atleast as big as any slope of a secant line formed by w and any arbitrary integer $j \in \{0, 1, \dots, n\}$.
 
 Intuitively understand this by iteratively considering all integer points on the number line that lie between $0$ and $n$, where $n$ is a positive integer; the secant lines admitted by each such point together with the fixed point $(w, f(w))$, where $w$ is a point in the interval, have a particular slope magnitude which must necessarily, by the mean value theorem, equal some derivative value on $[0,n]$.
 
@@ -20,7 +20,7 @@ We now state the theorem:
 
 **Lemma:**  Let $n$ be a positive integer, and let $f$ be a real-valued, continuous, differentiable function. Fix $x\in \mathbb R$ such that $0<x<n$ but $x\notin \{0,1,\ldots, n\}$. Then for $k=0,1,\ldots, n$, we have that
 
-$$\begin{equation} C_{\text{max}}\geq \left\lvert \frac{f(k)- f(x)}{k-x}\right\rvert\end{equation}$$
+\begin{equation} C_{\text{max}}\geq \left\lvert \frac{f(k)- f(x)}{k-x}\right\rvert\end{equation}
 
 Where $C_{\text{max}}$ denotes the maximum maginitude of $f^\prime$ achieved on the closed interval $[0, n]$.
 
@@ -48,11 +48,9 @@ At the same time, since $C_{\text{max}}$ is the maximum, we have that for any re
 
 Therefore, putting these two together, we get 
 
-$$
 \begin{align}
 C_{\text{max}}\geq \left\lvert f^\prime (t)\right\rvert  =  \left\lvert \frac{f(k) - f(x)}{k - x} \right\rvert 
 \end{align}
-$$
 
 This completes the proof. $\blacksquare$
 
@@ -123,7 +121,7 @@ By Markov's brothers inequality, $\deg(f)\geq \sqrt{\frac{f(x)^\prime}{m_{sec}}}
 
 Therefore, put $m_{sec}=\frac{1+f^\prime(c)}{n}$, and thus $\deg(f)\geq \sqrt{\frac{nf^\prime(c)}{1+f^\prime (c)}}$. This completes the proof. $\blacksquare$
 
-**Theorem: Promise-Or lower bound:** If $P\in \mathbb R[x]$ is a polynomial such that $P$ approximates $\mathsf{Promise-Or}, then $P$ has degree at
+**Theorem: Promise-Or lower bound:** If $P\in \mathbb R[x]$ is a polynomial such that $P$ approximates $\mathsf{Promise\text{-}Or}$, then $P$ has degree at
 least $\frac{\sqrt n}{2}$
 
 **Prooof:** Since $P$ is a multilinear, symmetric multivariate polynomial, by lemma [x], we obtain $q \in \mathbb{R}[X]$ such that $q$ agrees with $P$ on Boolean inputs and such that $\deg(q) \leq \deg(P)$.

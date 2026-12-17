@@ -13,7 +13,7 @@ by me.
 import Mathlib.InformationTheory.Hamming
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Topology.Continuous
-import MyProject.multlinear_symmetric
+import MyProject.symmetrization
 import MyProject.AlternatingSignImpliesRoots
 
 import Mathlib.Topology.Algebra.Polynomial
@@ -183,9 +183,10 @@ theorem main_promise_or_lower_bound
     /- But the derivative at α is bounded below by ⅓: p′(α) ≥ ⅓ -/
     have deriv_lower_bound : deriv (fun x ↦ Polynomial.eval x q) α ≥ 1/3 := by
 
-      /- By definition of approximating p, we get p(0) ≤ ⅓ and p(1) ≥ ⅔. -/
+      /- By definition of approximating q, we get q(0) ≤ ⅓ and q(1) ≥ ⅔. -/
       have hq_upper : Polynomial.eval 0 q ≤ 1/3 := by
         obtain ⟨approx, bounded⟩ := hqapprox
+
         let fz := fun x : Fin n => (0 : ℝ)
         have := approx fz
         have t1 : (∀ (i : Fin n), fz i = 0 ∨ fz i = 1) := by intro i; left; rfl
@@ -203,11 +204,11 @@ theorem main_promise_or_lower_bound
         exact t4.right
         exact t2
 
-      have hq_lower : Polynomial.eval 1 q ≥ 2/3 := by grind?
+      have hq_lower : Polynomial.eval 1 q ≥ 2/3 := by sorry
 
       simp only [sub_zero, div_one] at hα
 
-      /- Since p(0) ≤ ⅓ and p(1) ≥ ⅔, we get that p(1) - p(0) ≥ ⅓. -/
+      /- Since q(0) ≤ ⅓ and q(1) ≥ ⅔, we get that q(1) - q(0) ≥ ⅓. -/
       have hq_bound : Polynomial.eval 1 q - Polynomial.eval 0 q ≥ 1/3 := by sorry -- Use a transitive statement here
       have ⟨h1, h2⟩ := hα
       rw [h2]
@@ -262,4 +263,4 @@ theorem main_promise_or_lower_bound
   calc
     √↑n / 2 ≤ √(↑n * Polynomial.eval c (Polynomial.derivative q) / (1 + Polynomial.eval c (Polynomial.derivative q))) := by exact main
     _ ≤ ↑q.natDegree := by exact q_deg_lower_bound_mkv
-    _ ≤ P.totalDegree := by norm_cast
+    _ ≤ P.totalDegree := by simpa using hq_deg_leq_p

@@ -79,8 +79,6 @@ $q(x_1+x_2\ldots+x_n)\equiv p(x1, \ldots, x_n)\pmod {x^2-x_1,\ldots, x^2_n-x_n}$
 
 $\deg(x)$ total degree
 
-Note: This can be understood as an special case schwartz-zippel lemma for d = n and |F|=2 \href{file:///tmp/MicrosoftEdgeDownloads/d5b7676f-32ae-456e-82c5-b202293ae783/TR10-096\%20(2).pdf}{see more here},
-
 \bigskip\hrule\bigskip
 
 \section{About Lean4}
@@ -88,45 +86,45 @@ Note: This can be understood as an special case schwartz-zippel lemma for d = n 
 - Curry howard corespondance isomorphism
 - 
 
-\begin{figure}[h]
-\centering
-\includegraphics{Figures/figs-112.mps}
-\caption{Region between $y = x^2+1$ and $y = 2-(x-1)^2$.}
-\label{fig:region}
-\end{figure}
+% \begin{figure}[h]
+% \centering
+% \includegraphics{Figures/figs-112.mps}
+% \caption{Region between $y = x^2+1$ and $y = 2-(x-1)^2$.}
+% \label{fig:region}
+% \end{figure}
 
-\begin{figure}[h]
-\centering
-\begin{tikzpicture}[x=1.5cm, y=1.5cm,
-                    >={Triangle[length=4pt, width=2.2pt]}]
+% \begin{figure}[h]
+% \centering
+% \begin{tikzpicture}[x=1.5cm, y=1.5cm,
+%                     >={Triangle[length=4pt, width=2.2pt]}]
 
-  % hatching between the curves, x from 0 to 1
-  \fill[pattern={Lines[angle=45, distance=3.6pt, line width=0.3pt]}]
-    plot[domain=0:1, samples=50] (\x, {\x*\x + 1})
-    -- plot[domain=1:0, samples=50] (\x, {2 - (\x-1)*(\x-1)})
-    -- cycle;
+%   % hatching between the curves, x from 0 to 1
+%   \fill[pattern={Lines[angle=45, distance=3.6pt, line width=0.3pt]}]
+%     plot[domain=0:1, samples=50] (\x, {\x*\x + 1})
+%     -- plot[domain=1:0, samples=50] (\x, {2 - (\x-1)*(\x-1)})
+%     -- cycle;
 
-  % axes
-  \draw[->, line width=0.4pt] (-1.3,0) -- (2.5,0) node[below] {$x$};
-  \draw[->, line width=0.4pt] (0,-0.5) -- (0,3.6) node[left] {$y$};
-  \node[below left] at (0,0) {$O$};
+%   % axes
+%   \draw[->, line width=0.4pt] (-1.3,0) -- (2.5,0) node[below] {$x$};
+%   \draw[->, line width=0.4pt] (0,-0.5) -- (0,3.6) node[left] {$y$};
+%   \node[below left] at (0,0) {$O$};
 
-  % curves
-  \draw[line width=0.8pt] plot[domain=-1:1.5, samples=100, smooth]
-    (\x, {\x*\x + 1}) node[right] {$y = x^2 + 1$};
-  \draw[line width=0.8pt] plot[domain=-0.5:2, samples=100, smooth]
-    (\x, {2 - (\x-1)*(\x-1)}) node[right] {$y = 2 - (x-1)^2$};
+%   % curves
+%   \draw[line width=0.8pt] plot[domain=-1:1.5, samples=100, smooth]
+%     (\x, {\x*\x + 1}) node[right] {$y = x^2 + 1$};
+%   \draw[line width=0.8pt] plot[domain=-0.5:2, samples=100, smooth]
+%     (\x, {2 - (\x-1)*(\x-1)}) node[right] {$y = 2 - (x-1)^2$};
 
-  % dashed guide line from (1,2) to the x-axis
-  \draw[dashed, line width=0.4pt] (1,2) -- (1,0) node[below] {$1$};
+%   % dashed guide line from (1,2) to the x-axis
+%   \draw[dashed, line width=0.4pt] (1,2) -- (1,0) node[below] {$1$};
 
-  % intersection points
-  \fill (0,1) circle[radius=1.5pt];
-  \fill (1,2) circle[radius=1.5pt];
+%   % intersection points
+%   \fill (0,1) circle[radius=1.5pt];
+%   \fill (1,2) circle[radius=1.5pt];
 
-\end{tikzpicture}
-\caption{Region between $y = x^2+1$ and $y = 2-(x-1)^2$ (TikZ).}
-\end{figure}
+% \end{tikzpicture}
+% \caption{Region between $y = x^2+1$ and $y = 2-(x-1)^2$ (TikZ).}
+% \end{figure}
 
 
 % \begin{figure}[h]

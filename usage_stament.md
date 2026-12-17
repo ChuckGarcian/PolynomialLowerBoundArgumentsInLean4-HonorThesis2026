@@ -1,0 +1,8 @@
+during the writing and development of this thesis, LLM's where used in the following way: 
+
+- Concerning code base, explicit read and write of code by ai was expressely avoided. Instead, use was accessed in a tirtiary manner primarly through llm driven search tools like https://leansearch.net/ [give paper link], https://www.leanexplore.com/,  and matlass [link]; in other cases, chatgpt or gemini (via google search) where used for 
+
+In regards to the writing proofs, chatgpt or gemini (via google search) where used for the purposes of finding 
+
+- found [Gopalan, section 2.2, proposition 2.12, page](https://sites.cc.gatech.edu/people/home/parik/RESEARCH/thesis.pdf).
+

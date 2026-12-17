@@ -133,6 +133,8 @@ example : MvPolynomial.IsSymmetric (symmetrization (p := NotSymmetricPoly)) := b
 
 /- Theorems -/
 
+-- #check MvPolynomial.coeff_map
+
 /-
 Let p be a symmetric multivariate polynomial; then p is invariant
 under any permutation of its variables.
@@ -140,11 +142,11 @@ under any permutation of its variables.
 -/
 theorem symmInv
   (π : Equiv.Perm σ)
-  : (MvPolynomial.IsSymmetric p) → (MvPolynomial.rename π p  = p) := by
-    exact fun a =>
+  : (MvPolynomial.IsSymmetric p) → (MvPolynomial.rename π p  = p) := fun a =>
       MvPolynomial.ext ((MvPolynomial.rename π) p) p
         fun m =>
-          congrArg (MvPolynomial.coeff m) (a π)
+          congrArg (fun q => q.coeff m) (a π)
+          -- congrArg (MvPolynomial.coeff m) (a π)
 
 
 /- Theorem 1: Symmetric polynomials are invariant to symmetrization:

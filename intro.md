@@ -1,3 +1,10 @@
+## Intro 
+
+- Our proves are noncomputable/nonconstructive proofs. This is in contrast to other recent lean4 formalizations that target multlinearity. 
+
+Other work: 
+- [groberbasis](https://arxiv.org/pdf/2602.12772#page=3)
+
 ## Oracle review
 
 ## Symmetrization
