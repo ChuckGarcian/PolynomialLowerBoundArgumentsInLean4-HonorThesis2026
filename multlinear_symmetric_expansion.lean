@@ -47,7 +47,6 @@ import Mathlib.Data.Finsupp.Fintype
 open Finsupp Fintype
 
 
-
 open Nat hiding log
 open Finset Metric Real WithLp
 open Set Finset
@@ -58,58 +57,18 @@ open scoped Classical
 
 noncomputable section
 
-/- Symmetric multilinear polynomial proofs! -/
-
-/-
-Symmetric:
-      p₁(x, y) = x + y - is symmetric
-
-      p₂ (x, y) = x² + y - not symmetric
-      p₂ (2, 1) = 4 + 1= 5 - not symmetric
-      p₂ (1, 2) = 1 + 2 =3 - not symmetric
-
-      p₂ (y, x) = y² +  x
-
-      p₃ (x, y) = xy + x
-
-      p (x, y) = xy
-      p (y, x) = yx
-
-Multilinear:
-  p (x, y) = xy  + y
-  p (x, y) = xy  + x
-
-  Not:
-    p (x, y) = xy  + y²
-    p (x, y) = x²
-
--/
-
--- I want to conclude: Let $p \in \mathbb R[x]$. Let $e_1, \ldots, e_n$ be a basis for the vector space of polynomials. $p$ can be expressed as the sum of monomials $e_i$ over the range $\{0,1, \ldots, \deg (p)\}$:
--- How can we do this from the following code so far, at a high level?
 variable (n : ℕ)
 
 open MvPolynomial
-
--- theorem split_by_totalDegree
---     (n d : ℕ)
---     (p : MvPolynomial (Fin n) ℝ)
---     (hd : p.totalDegree = d) :
---     p =
---       (∑ m ∈ p.support with m.sum (fun _ e => e) < d,
---         monomial m (p.coeff m)) +
---       (∑ m ∈ p.support with m.sum (fun _ e => e) = d,
---         monomial m (p.coeff m)) := by
---   sorry
 
 theorem split_by_totalDegree
     (n d : ℕ)
     (p : MvPolynomial (Fin n) ℝ)
     (hd : p.totalDegree = d) :
     p =
-      (∑ m ∈ p.support with ∑ i ∈ m.support,  m i < d,
+      (∑ m ∈ p.support with ∑ i ∈ m.support, m i < d,
         monomial m (p.coeff m)) +
-      (∑ m ∈ p.support with ∑ i ∈ m.support,  m i = d,
+      (∑ m ∈ p.support with ∑ i ∈ m.support, m i = d,
         monomial m (p.coeff m)) := by
   sorry
 
@@ -120,10 +79,9 @@ theorem split_by_d
     p =
       (∑ m ∈ p.support with m.sum (fun _ e => e) < d,
         monomial m (p.coeff m)) +
-      (∑ m ∈ p.support with m.sum (fun _ e => e) ≥  d,
+      (∑ m ∈ p.support with m.sum (fun _ e => e) ≥ d,
         monomial m (p.coeff m)) := by
   sorry
-
 
 
 /- A predicate that asserts a polynomial with real coefficients is
@@ -137,15 +95,6 @@ structure is_symm_mln_polynomial {n : ℕ}
 
 #check ∑ S ∈ (Finset.univ : Finset (Fin (n + 1))).powerset, ∏ i ∈ S, MvPolynomial.X i
 
-
-
--- example
-
---     (p : MvPolynomial (Fin n) ℝ)
---     (hmln : p ∈ MvPolynomial.restrictDegree (Fin n) ℝ 1) :
-
-
---     p  = ∑ x,
 
 
 /- Defines the set of multilinear and symmetric polynomials as a vector space. -/
@@ -217,12 +166,12 @@ def symm_mln_vector_space : Submodule ℝ (MvPolynomial (Fin n) ℝ) where
     exact IsSymmetric.smul c hsym_x
 
     /- Since the set of multilinear polynomials is a vector space and since x is in such a set,
-    then cx must also be a multilinear polynomial. -/
+    cx must also be a multilinear polynomial. -/
     refine Submodule.smul_mem (restrictDegree (Fin n) ℝ 1) c ?_
     exact hx.hmln
 
 
-def esymm_in_esymm_mln_vpsace {n : ℕ} (k : ℕ) : symm_mln_vector_space n := ⟨MvPolynomial.esymm (Fin n) ℝ k, by unfold symm_mln_vector_space n; sorry⟩
+-- def esymm_in_esymm_mln_vpsace {n : ℕ} (k : ℕ) : symm_mln_vector_space n := ⟨MvPolynomial.esymm (Fin n) ℝ k, by unfold symm_mln_vector_space n; sorry⟩
 
 -- A proof of this is also given by [Gopalan, section 2.2, proposition 2.12, page](https://sites.cc.gatech.edu/people/home/parik/RESEARCH/thesis.pdf).
 
@@ -234,7 +183,7 @@ def esymm_in_esymm_mln_vpsace {n : ℕ} (k : ℕ) : symm_mln_vector_space n := �
 --       MvPolynomial.C (a k) * MvPolynomial.esymm (Fin n) ℝ k := by
 
 variable (p : MvPolynomial ℕ ℝ)
-variable  (f : ℕ →₀ ℕ)
+variable (f : ℕ →₀ ℕ)
 
 #check p.support          -- Finset (ℕ →₀ ℕ)
 #check p.coeff            -- (ℕ →₀ ℕ) → ℝ
@@ -270,7 +219,7 @@ example
       /- Define a bijection between monomials in p and the monomials of esymm -/
       refine Finset.sum_bij (fun x _ => x.support) ?_ ?_ ?_ ?_
 
-      /- Our chosen function is well defined -/
+      /- Our chosen function is well-defined -/
       · sorry
 
       /- Injectivity -/
@@ -278,14 +227,14 @@ example
       ·
         /- By contradiction, assume a ≠ b. This means that there is some value k ∈ ℤ^+, 0 ≤ k ≤ n such that a (k) ≠ b (k) -/
 
-        /- Assume a, b ∈ supp (p) such that Ia = Ib. This means that a(i)= b(i) if a(i) = 0 for i = 0, …, n -/
+        /- Assume a, b ∈ supp (p) such that Ia = Ib. This means that a(i) = b(i) if a(i) = 0 for i = 0, …, n -/
         intro a ha b hb haeqb
 
         /- By contradiction, assume a ≠ b. This means that there is some value k ∈ ℤ^+, 0 ≤ k ≤ n such that a (k) ≠ b (k) -/
         by_contra hneq
         obtain ⟨k, hk⟩ := Finsupp.ne_iff.mp hneq
 
-        /- However, by assumption, a (i), b (i)  ∈ {0,1} for i = 0,1…, n -/
+        /- However, by assumption, a (i), b (i) ∈ {0,1} for i = 0,1…, n -/
         have hak : a k = 0 ∨ a k = 1 := by by_cases h : a k = 0 <;> first | apply Or.inl h | apply hmon_exp_only_ze_one a ha k (Finsupp.mem_support_iff.mpr h)
         have hbk : b k = 0 ∨ b k = 1 := by by_cases h : b k = 0 <;> first | apply Or.inl h | apply hmon_exp_only_ze_one b hb k (Finsupp.mem_support_iff.mpr h)
 
@@ -342,39 +291,39 @@ example
           /- Since supp(p) ⊆ vec(P_d(n)), |b| = |a|. -/
           have hcard : b.card = a.support.card := by rw [ha_card, hb_card]
 
-          /- Since |b| = |a|, by Lemma 1, there is π ∈ Sₙ such that vec(b) = π⁻¹a. -/
-          have hperm : ∃ (π : Equiv.Perm (Fin n)), ∀ i, fn_b i = a (π.symm i) := by sorry
+          /- Since |b| = |a|, by Lemma 1, there is τ ∈ Sₙ such that vec(b) = τ⁻¹a. -/
+          have hperm : ∃ (τ : Equiv.Perm (Fin n)), ∀ i, fn_b i = a (τ.symm i) := by sorry
 
-          obtain ⟨π, hπ⟩ := hperm
+          obtain ⟨τ, hτ⟩ := hperm
 
-          /- Since p is symmetric, for any π ∈ Sₙ, p(x) = p(π x). -/
-          have hsym : MvPolynomial.rename π p = p := hpsym π
+          /- Since p is symmetric, for any τ ∈ Sₙ, p(x) = p(τ x). -/
+          have hsym : MvPolynomial.rename τ p = p := hpsym τ
 
           /- By Lemma 2, permuting the variables is equivalent to permuting the exponents. -/
-          have hmap : ∀ i, (Finsupp.mapDomain π a) i = fn_b i := by
+          have hmap : ∀ i, (Finsupp.mapDomain τ a) i = fn_b i := by
             intro i
-            rw [Finsupp.mapDomain_equiv_apply, hπ]
+            rw [Finsupp.mapDomain_equiv_apply, hτ]
 
           /- Thus, the permuted exponent vector has support b. -/
-          have hsupp : (Finsupp.mapDomain π a).support = b := by
+          have hsupp : (Finsupp.mapDomain τ a).support = b := by
             apply Finset.ext
             intro i
             rw [Finsupp.mem_support_iff, hmap]
             simp [fn_b]
 
           /- Since p is symmetric, the permuted exponent vector is in supp(p). -/
-          have hmem : Finsupp.mapDomain π a ∈ p.support := by
-            rw [← hsym, MvPolynomial.support_rename_of_injective π.injective]
+          have hmem : Finsupp.mapDomain τ a ∈ p.support := by
+            rw [← hsym, MvPolynomial.support_rename_of_injective τ.injective]
             apply Finset.mem_image.mpr
             refine ⟨a, ha, rfl⟩
 
           /- This contradicts the assumption that there is no a ∈ supp(p) with vec(b) = a. -/
-          apply hneq (Finsupp.mapDomain π a) hmem
+          apply hneq (Finsupp.mapDomain τ a) hmem
           first | apply hsupp | apply hsupp.symm
+      · sorry
 
 
-
-lemma mlSym_aux (d : ℕ) :
+lemma mlSym_sum_expansion (d : ℕ) :
     ∀ P : MvPolynomial (Fin n) ℝ, P.IsSymmetric →
       P ∈ MvPolynomial.restrictDegree (Fin n) ℝ 1 →
       P.totalDegree = d →
@@ -398,11 +347,11 @@ lemma mlSym_aux (d : ℕ) :
     /- Let's prove p (x) = a₀ e₀ = a₀. -/
     simp only [sum_singleton, esymm_zero, mul_one] -- Substitutes in the definition of the 0th elementary symmetric polynomial
 
-    /- By contradiction, assume p is not the constant polynomial a₀. That is, assume  p ≠ a₀ -/
+    /- By contradiction, assume p is not the constant polynomial a₀. That is, assume p ≠ a₀. -/
     by_contra h
     push_neg at h
 
-    /- Then their difference is not the zero polynomial:  p - aₐ ≠ 0-/
+    /- Then their difference is not the zero polynomial: p - a₀ ≠ 0 -/
     rw [← sub_ne_zero] at h
 
     /- It suffices to show totalDeg(p)>0, since this contradicts the base case
@@ -410,14 +359,14 @@ lemma mlSym_aux (d : ℕ) :
     suffices p.totalDegree > 0 by omega
 
     /- Put ℓ (x) = p (x) - a₀ -/
-    set ℓ  := p - MvPolynomial.C (a 0)
+    set ℓ := p - MvPolynomial.C (a 0)
 
     /- FACT 1: Let's show that ℓ (x) = p(x) - a₀ has total degree bigger than zero: deg (ℓ) > 0 -/
     have FACT1_hℓdeg_ge_ze : 0 < ℓ.totalDegree := by
 
-      /- Since ℓ (x) = p(x) - a₀ ≠ 0,  the support of ℓ (x) is not empty. There is at least
+      /- Since ℓ (x) = p(x) - a₀ ≠ 0, the support of ℓ (x) is not empty. There is at least
       one monomial in ℓ (x) with coefficient not equal to zero. Call it d. -/
-      have ⟨d, hd⟩  := MvPolynomial.exists_coeff_ne_zero  h
+      have ⟨d, hd⟩ := MvPolynomial.exists_coeff_ne_zero h
 
       /- Define the degree of a monomial m as the sum of the exponents on the
       variables appearing in m. -/
@@ -430,11 +379,11 @@ lemma mlSym_aux (d : ℕ) :
         intro m hm
         unfold monomial_deg
 
-        /- m is in the support of ℓ (x) -/
+        /- m is in the support of ℓ (x). -/
         have h1 : m ∈ (p - MvPolynomial.C (σ := Fin n) (a 0)).support := hm
 
         /- Since a₀ is the sum of all degree-zero monomials of p(x),
-        the support of ℓ (x)=p(x) - a₀ contains only positive-degree monomials. -/
+        the support of ℓ (x) = p(x) - a₀ contains only positive-degree monomials. -/
         have h2 : 0 ∉ (p - MvPolynomial.C (a 0)).support := by simp [a, Finsupp.sum, ← Finsupp.degree_apply, Finsupp.degree_eq_zero_iff, Finset.sum_filter] <;> grind
 
         /- Therefore, since m is in the support of ℓ (x) [h1], m is a monomial
@@ -458,29 +407,30 @@ lemma mlSym_aux (d : ℕ) :
         exact h3
 
       /- Let's now prove FACT1 with transitivity. -/
+
       calc
         /- The monomial d has total degree bigger than zero since ℓ (x) contains only
         monomials with positive total degree. -/
-        0 < monomial_deg d := hpos_deg_mon d (mem_support_iff.mpr hd)
+        0 < monomial_deg d := hpos_deg_mon d (MvPolynomial.mem_support_iff.mpr hd)
 
         /- Moreover, the total degree of ℓ(x) is the maximum of the degrees of its monomials.  -/
-        monomial_deg d ≤ ℓ.totalDegree := MvPolynomial.le_totalDegree (mem_support_iff.mpr hd)
+        monomial_deg d ≤ ℓ.totalDegree := MvPolynomial.le_totalDegree (MvPolynomial.mem_support_iff.mpr hd)
 
     /- Therefore, the total degree of d ∈ support (p - a₀) is bigger than zero. -/
     /- The polynomial ℓ (x) = p (x) - a₀ has total degree at least the total degree of d -/
-    /-So we have  0 < Deg d ≤ deg p - c₀ -/
+    /- So we have 0 < Deg d ≤ deg p - c₀ -/
 
     /- FACT 2: Now let's show that the degree of p is at least the degree of ℓ: deg (ℓ) ≤ deg (p) -/
-    have FACT2_hℓdeg_le_pdeg : ℓ.totalDegree ≤ p.totalDegree :=  by
+    have FACT2_hℓdeg_le_pdeg : ℓ.totalDegree ≤ p.totalDegree := by
 
       /- Substitute in the definition of ℓ (x) -/
       unfold ℓ
 
       rw [sub_eq_add_neg p (MvPolynomial.C (a 0)), ← map_neg] -- Push the negative into the constant polynomial
 
-      /- Observe that deg (ℓ) = deg(p - a₀) = max (deg p, deg a₀) = max (p, 0) ≤  deg (p) -/
+      /- Observe that deg (ℓ) = deg(p - a₀) = max (deg p, deg a₀) = max (p, 0) ≤ deg (p) -/
       calc
-        (p + MvPolynomial.C (-a 0)).totalDegree ≤  max p.totalDegree (MvPolynomial.C (σ := Fin n) (-a 0)).totalDegree := totalDegree_add p (MvPolynomial.C (σ := Fin n) (-a 0))
+        (p + MvPolynomial.C (-a 0)).totalDegree ≤ max p.totalDegree (MvPolynomial.C (σ := Fin n) (-a 0)).totalDegree := totalDegree_add p (MvPolynomial.C (σ := Fin n) (-a 0))
         _ = p.totalDegree := by simp only [totalDegree_C, _root_.zero_le, sup_of_le_left]
 
 
@@ -488,14 +438,14 @@ lemma mlSym_aux (d : ℕ) :
     exact Nat.lt_of_lt_of_le FACT1_hℓdeg_ge_ze FACT2_hℓdeg_le_pdeg
 
 
-  /- Assume the claim is true up to k. Let's prove that it is also true for k + 1-/
+  /- Assume the claim is true up to k. Let's prove that it is also true for k + 1. -/
   | succ d inductive_assumption =>
     /- Let the base case be that the polynomial p has total degree 0.
     We must show that p = a₀e₀ for some constant a₀, where e₀ is the 0th
     elementary symmetric polynomial in n variables, given by e₀ = 1. -/
     intro p hpsym hpdeg hpdegleqze
 
-    have hp_split:= split_by_totalDegree n (d + 1) p hpdegleqze
+    have hp_split := split_by_totalDegree n (d + 1) p hpdegleqze
 
     /- Let r(x) be the monomials of p with degree less than d + 1 and let q(x) be the monomials with degree exactly equal to d + 1 -/
     set r := ∑ m ∈ p.support with ∑ i ∈ m.support, m i < d + 1, (MvPolynomial.monomial m) (p.coeff m)
@@ -515,14 +465,14 @@ lemma mlSym_aux (d : ℕ) :
     that is, S contains all the monomials of q. -/
     let S_qmon := p.support.filter (fun n => (∑ i ∈ n.support, n i) = d + 1)
 
-    /- Observe that all coefficients in q are equal to each other.-/
+    /- Observe that all coefficients in q are equal to each other. -/
     have hqcoeffs_all_eq : ∀ m ∈ S_qmon, ∀ n ∈ S_qmon, p.coeff m = p.coeff n := by sorry
 
     /- S.Nonempty is defined as the proposition: ∃ x : α, x ∈ S -/
-    -- let c'  : ℝ := if h : (∃ x, x ∈ S) then p.coeff h.choose else 0
+    -- let c' : ℝ := if h : (∃ x, x ∈ S) then p.coeff h.choose else 0
 
     /- Choose an arbitrary coefficient in q. -/
-    let c  : ℝ := if h : S_qmon.Nonempty then p.coeff  h.choose else 0
+    let c : ℝ := if h : S_qmon.Nonempty then p.coeff h.choose else 0
 
     /- Let's show every monomial in q has the same coefficient c -/
     have hc : ∀ m ∈ S_qmon, p.coeff m = c := by
@@ -551,39 +501,39 @@ lemma mlSym_aux (d : ℕ) :
 
     /- Split the goal sum into two summations: 1. a summation over monomials with degree less than d+1, 2. a single monomial with degree equal to d + 1.
     rw?? -/
-    rw[Finset.sum_range_succ ]
+    rw [Finset.sum_range_succ]
 
     -- /- Since f assigns values in the domain, x, that satisfy x≤ d, the image of r_coeffs on x, we can substitute that in the goal. -/
     /- In each split summation, substitute in f according to how we defined it above. -/
     unfold f
-    rw[show ∑ x ∈ Finset.range (d + 1), MvPolynomial.C (f x) * esymm (Fin n) ℝ x  = ∑ x ∈ Finset.range (d + 1), MvPolynomial.C (r_coeffs x) * esymm (Fin n) ℝ x by sorry]
-    rw[Function.update_self]
+    rw [show ∑ x ∈ Finset.range (d + 1), MvPolynomial.C (f x) * esymm (Fin n) ℝ x = ∑ x ∈ Finset.range (d + 1), MvPolynomial.C (r_coeffs x) * esymm (Fin n) ℝ x by sorry]
+    rw [Function.update_self]
 
     /- HANDLE LEFT HAND SIDE OF EQUALITY -/
 
     /- By the induction assumption, the left-hand side r can be expanded as a sum over elementary symmetric polynomials -/
     rw [hp_split]
-    rw[r_esymm_expansion]
+    rw [r_esymm_expansion]
 
     /- The left- and right-hand sides of the equality both contain exactly
-    the induction assumption; cancel them.-/
+    the induction assumption; cancel them. -/
     simp
 
 
     /- What remains is to show q = ceₐd -/
-   -- rw [esymm_eq_sum_subtype (Fin n) ℝ (d + 1)]
+    -- rw [esymm_eq_sum_subtype (Fin n) ℝ (d + 1)]
     rw [MvPolynomial.C_mul']
     unfold q
 
     have : ∑ m ∈ S_qmon, (MvPolynomial.monomial m) (p.coeff m) =
            (∑ m ∈ S_qmon, MvPolynomial.monomial m c) := by sorry
 
-    rw[this]
+    rw [this]
 
     have cneqze : c ≠ 0 := by sorry
 
     have : ∑ m ∈ S_qmon, (MvPolynomial.monomial m) c = ∑ m ∈ S_qmon, MvPolynomial.C c * m.prod (fun i e => X i ^ e) := by sorry
-    rw[this]
+    rw [this]
     simp
 
     /- Factor out c on the left-hand side -/
@@ -591,73 +541,9 @@ lemma mlSym_aux (d : ℕ) :
     rw [C_eq_smul_one]
     simp
 
-
     /- Convert smul into * -/
     simp only [Algebra.smul_def, MvPolynomial.algebraMap_eq]
     simp
-    cases
 
 
-
-
-
-    -- refine ⟨f, ?_⟩
-
-
-
-
-lemma mlSym_sum_expansion
-  (P : MvPolynomial (Fin n) ℝ)
-  (hsym : MvPolynomial.IsSymmetric P)
-  (hml : P ∈ MvPolynomial.restrictDegree (Fin n) ℝ 1) :
-  ∃ a : Fin (P.totalDegree + 1) → ℝ,
-    P = ∑ k ∈ (Finset.univ: Finset (Fin (P.totalDegree + 1))),
-      MvPolynomial.C (a k) * MvPolynomial.esymm (Fin n) ℝ k := by
-
-  generalize hd : P.totalDegree = d
-
-  induction d generalizing P with
-  | zero =>
-  | succ d ih => sorry
-
-
-  -- induction' p.totalDegree with k hk
-
-
-
-
-
-  -- case zero =>
-
-  --   sorry
-  -- case succ =>
-
-  --   sorry
-
-lemma mlSym_sum_expansion {n : ℕ}
-  (p : MvPolynomial (Fin n) ℝ)
-  (hmem : p ∈ symm_mln_vector_space (n := n)) :
-  ∃ a : Fin (p.totalDegree + 1) → ℝ,
-    p = ∑ k ∈ (Finset.univ : Finset (Fin (p.totalDegree + 1))),
-      MvPolynomial.C (a k) * MvPolynomial.esymm (Fin n) ℝ k := by
-  sorry
-
-
-
-/-Lemma: Multilinear-symmetric can be expanded: If p is a multilinear symmetric
-polynomial, then there are {aₖ}ₖ such that p can be written as a linear combination
-of symmetric polynomials
--/
--- lemma mlSym_sum_expansion
---   (P : MvPolynomial (Fin n) ℝ)
---   (hsym : MvPolynomial.IsSymmetric P)
---   (hml : P ∈ MvPolynomial.restrictDegree (Fin n) ℝ 1) :
---   ∃ a : Fin (P.totalDegree + 1) → ℝ,
---     P = ∑ k ∈ (Finset.univ: Finset (Fin (P.totalDegree + 1))),
---       MvPolynomial.C (a k) * MvPolynomial.esymm (Fin n) ℝ k := by sorry
-
-
-
-
--- def basisV : Module.Basis ℕ ℚ V :=
-  -- Module.Basis.mk
+    sorry
