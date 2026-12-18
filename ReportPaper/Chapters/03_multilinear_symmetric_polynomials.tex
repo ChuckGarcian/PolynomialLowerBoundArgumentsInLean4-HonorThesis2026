@@ -1,0 +1,219 @@
+\section{Multilinear Symmetric Polynomials}\label{sec:symm_mln_polynomials}
+
+In this section, we present out formalization of multlinear-symmetric polynomials. In particular, this section concentrates on formalizing the expansion of any polynomial with the condition that it have restricted degree one and symmetric, can be expanded as a linear combnination of the elementary symmetric polynomials in $n$.
+
+[duplicate intro sentence] In this section, we contend with making a decomposition of multilinear symmetric polynomials into elementary symmetric polynomials \allowbreak\textup{[}\href{https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/MvPolynomial/Symmetric/Defs.html#MvPolynomial.esymm}{\texttt{MvPolynomial.esymm}}\textup{]}. One can see this as a special case of the fundamental theorem of symmetric polynomials~(\ref{rem:useful-links}); in particular, there are two ontological perspectives. First, one can see the expansion of a multilinear symmetric polynomial into a decomposition of elementary symmetric polynomials as being a special case of the fundamental theorem of symmetric polynomials: it's exactly what you get when you also add the condition of multilinearity.
+
+On the other hand, there is a nice linear algebraic interpretation: the condition of multilinearity, along with symmetry, forces the set of all such polynomials in \(n\) variables to be a vector space~(\hyperref[app:lean-vector]{Appendix~\ref*{app:lean-vector}}) -\/- this is easy to see since any two symmetric polynomials added together are also symmetric, and since trivially any two multilinear polynomials added together still remain multilinear. From there, it is natural to see that the elementary polynomials arise manifestly as the basis for such a vector space.
+
+In regard to Lean 4, we take the latter interpretation so as to simplify the proof and not call upon the fundamental theorem of symmetric polynomials \allowbreak\textup{[}\href{https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/MvPolynomial/Symmetric/FundamentalTheorem.html#MvPolynomial.esymmAlgEquiv}{\texttt{MvPolynomial.\allowbreak{}esymmAlgEquiv}}\textup{]}, which itself calls upon rather complicated algebraic theory.
+
+In particular, this section will concentrate on proving a weaker statement than strictly the statement that the elementary polynomials are a basis: we need only show that any multilinear symmetric polynomial can simply be decomposed into a decomposition over elementary symmetric polynomials, but not necessarily a unique one.
+
+
+\begin{comment}
+\subsection{Multilinear monomial expansion}
+
+
+  \begin{lemma}[Multilinearity expansion.]\label{lem:monomial}
+Any multilinear polynomial \(p\) can be written as a linear combination of monomials that are also multilinear. In particular, let \(\deg (p)=n\), and put \(M_S(x) = \prod_{i\in S} x_i\); then
+
+\[
+p(x) =
+\sum_{k=0}^{n} \;
+\sum_{\substack{S\subseteq\{0,1,\ldots n\}\\ \#S=k}} \;
+c_SM_S(x)
+\]
+
+Or equivalently,
+
+\[
+p(x) =
+\sum_{\substack{S\subseteq\{0,1,\ldots n\}}} c_S M_S(x)
+\]
+
+The first admits the following interpretation: in the inner summation, take the sum of all monomials with total degree exactly \(k\) that are multilinear; then, in the outer summation, take the sum as \(k\) ranges from zero to the degree of \(p\).
+
+\end{lemma}
+}
+
+\end{comment}
+
+
+\subsection{multilinear-Symmetric polynomial lean4 defintion }
+
+We encapsulate the notion of a polynomial being both multililnear (restricted degree of one) and symmerric with a lean4 structure. In particular we define them as the following object
+
+\noindent\textbf{Symmetry and multilinearity}~(\hyperref[app:lean-vector]{Appendix~\ref*{app:lean-vector}})
+
+\begin{lstlisting}[style=thesisLean]
+structure is_symm_mln_polynomial {n : $\mathbb{N}$}
+    (p : MvPolynomial (Fin n) $\mathbb{R}$) : Prop where
+    hsym : MvPolynomial.IsSymmetric p
+    hmln : p $\in$ MvPolynomial.restrictDegree (Fin n) $\mathbb{R}$ 1
+\end{lstlisting}
+
+\subsection{Permutations and monomial support}
+
+\begin{lemma}\label{lem:permutation}
+Let \(p \in \mathbb R[x_1,\ldots, x_n]\). For any \(\pi \in S_n\),
+
+\begin{align}
+\sum_{m \in \operatorname{supp}(p)}c_m \prod_{i=1}^nx^{m(i)}_{\pi(i)}
+=\sum_{m \in \operatorname{supp}(p)}c_m \prod_{i=1}^nx^{m(\pi^{-1}(i))}_{i}
+\end{align}
+
+\end{lemma}
+
+\begin{remark}\label{rem:balls-and-bins}
+There is a nice balls-and-bins interpretation of the a priori lemma~\ref{lem:permutation}. In particular, any multivariate polynomial, not necessarily symmetric or multilinear, can be thought of as corresponding to a balls-and-bins model: take each monomial determined by the exponent vector \(s = (s_1, \ldots, s_n)\); then there is an equivalent cells-and-balls model with \(n\) cells and \(d\) balls, wherein, when a finite number of numbered balls are chosen for placement into numbered cells, the description of such a scenario is equivalent regardless of whether it is done by describing the balls as a vector with indices the ball number and corresponding entries the cell it resides in, or, equivalently, as an occupancy vector \(\vec r = (r_1, \ldots, r_n)\), where each entry \(r_i\) is the exact number of balls placed inside cell number \(i\).
+\end{remark}
+
+\begin{lemma}\label{lem:surjection}
+Let \(p\) be a symmetric, multilinear polynomial of total degree \(d\) such that every monomial of \(p\) has total degree \(d\).
+
+Finally, let \(b \in P_k(n)\)~(\ref{def:power-set}) and define \(\operatorname{vec}(b) \in \{0,1\}^n\) to be a vector of \(n\) elements such that \(\operatorname{vec}(b)\) has the value 1 at position \(i\) if \(i\) is in \(b\), and 0 otherwise. That is,
+
+\[
+\operatorname{vec}(b) = (b_1, \ldots, b_n), \qquad \langle \operatorname{vec}(b), i\rangle =
+\begin{cases}
+1 & \text{if } i \in b \\
+0 & \text{otherwise}
+\end{cases}
+\]
+
+There is a surjection between \(P_d (n)\) and \(\operatorname {supp} (p)\). That is, for every \(b \in P_{d}(n)\), there is a \(\vec s\in \operatorname{supp}(p)\) such that \(\operatorname{vec}(b)=s\).
+
+\end{lemma}
+
+\begin{proof}
+Assume otherwise. That is, assume there is a \(b \in P_{d}(n)\) with \(\operatorname{vec}(b)\neq s\) for any \(s \in \operatorname{supp}(p)\).
+
+Since \(p\) has positive total degree~(\ref{def:total-degree}), there is an \(a \in \operatorname{supp}(p)\). Since \(p\) is multilinear, we have that for any \(a \in \operatorname{supp}(p)\), \(a(i)\in \{0,1\}\), where \(i=1,\ldots,n\). Moreover, since every monomial of \(p\) has total degree \(d\), \(|a|=d\). Thus, by the previous statements, \(\operatorname{supp}(p) \subseteq \operatorname{vec}(P_{d}(n))\).
+
+Now, observe:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Since \(\operatorname{supp}(p) \subseteq \operatorname{vec}(P_{d}(n))\), \(|\operatorname{vec}(b)|=|a|\).
+\item
+  Since \(|\operatorname{vec}(b)|=|a|\), by Lemma~\ref{lem:bitperm}, there is a \(\pi \in S_n\) such that \(\operatorname{vec}(b)=\pi^{-1}a\).
+\item
+  Since \(p\) is symmetric, for any \(\pi \in S_n\), \(p(x)=p(\pi x)\).
+\item
+  By Lemma~\ref{lem:permutation}, permuting the variables is equivalent to permuting the exponents~(\ref{rem:balls-and-bins}). That is,
+\end{enumerate}
+
+\begin{align}
+\prod_{i=1}^n x_{\pi(i)}^{a(i)}
+&=\prod_{i=1}^n x_i^{a(\pi^{-1}(i))}\\
+&=\prod_{i=1}^n x_i^{b_i}
+\end{align}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{4}
+\item
+  Thus, the permuted exponent vector has support \(b\).
+\item
+  Since \(p\) is symmetric, the permuted exponent vector is in \(\operatorname{supp}(p)\).
+\end{enumerate}
+
+This contradicts the assumption that there is no \(a \in \operatorname{supp}(p)\) such that \(\operatorname{vec}(b)=a\).
+\end{proof}
+
+\subsection{Expansion over elementary symmetric polynomials}
+
+We now have all the tools to to prove the primary result of this section: if a each monomial in a multivariate polynomial variables with degree at most one, and if the polynomial is symmetric, then there are coefficients such that it can be written as a sum over the elementary symmetric polynomials in $n$ variables.
+
+An informal proof of this result is also given by \cite{gopalan2006prop212} -- our implementation stems from it.
+
+{[}mlSym\_sum\_expansion{]}
+
+\begin{lemma}[Symmetric multivariate polynomials as a linear combination over elementary symmetric polynomials.]\label{lem:expansion}
+The following result shows that any multilinear-symmetric polynomial can be expanded: if \(p\) is a multilinear symmetric polynomial, then there are \(\{a_k\}_k\) such that \(p\) can be written as a linear combination of symmetric polynomials.
+
+\end{lemma}
+
+\begin{proof}
+\renewcommand{\qedsymbol}{}
+\emph{Base Case:} Assume \(\deg(p)=0\). Let's prove there is \(C_0 \in \mathbb R\) such that \(p(x)=C_0 e_0(x)\), where \(e_0\) is the first elementary symmetric polynomial in \(n\) variables, given by \(e_0=1\).
+
+Observe that \(p(x)\) can be expanded in the following way~(\ref{rem:lean-representation}):
+
+\begin{align}
+p(x) &=\sum_{\substack{s \in \operatorname{supp} (p)\\ s_0+\ldots + s_n=0}}c_s + \sum_{\substack{s \in \operatorname{supp} (p)\\s_0+\ldots + s_n>0}}c_s M_s
+\end{align}
+
+\begin{align}
+p(x) &=
+\sum_{\substack{\deg(m_s) =0}}c_s m_s +
+\sum_{\substack{\deg(m_s)>0}}c_s M_s
+\end{align}
+
+Where we use the fact that \(M_s =1\) whenever \(s_0+\ldots +s_n =0\). Choose \(C_0\) to be the first summation; then put \(r (x) = p(x) - C_0\). That is,
+
+\begin{align}
+r(x) &= p(x) - C_0 = \sum_{\substack{s \in \operatorname{supp} (p)\\s_0+\ldots + s_n>0}}c_s M_s
+\end{align}
+
+It suffices to prove that \(r(x)=0\) is the zero polynomial. Assume, by contradiction, that \(r(x) \neq 0\).
+
+Since \(r(x)\neq 0\), we get that \(\operatorname{supp} (r)\neq \emptyset\)~(\ref{def:support}); this means that there is at least one monomial in the expansion of \(r\) with non-zero coefficient. Moreover, for any \(s \in \operatorname{supp} (r)\), \(s_1 + \ldots + s_n >0\). Therefore, \(0<\deg (r)\)~(\ref{def:total-degree}).
+
+At the same time, since \(C_0\) is a constant, we get that \(\deg(r)=\deg(p - C_0)\leq \deg(p)\).
+
+Putting these two together, we get \(0<\deg(p)\), which contradicts the base case assumption that \(\deg(p)=0\). This completes the base case.
+
+\emph{Inductive case:} Let \(p\) be a multivariate polynomial such that it is multilinear and symmetric. Then \(p\) can be written as the sum of two terms: a summation over monomials of total degree smaller than \(d\) and a second summation over monomials of total degree equal to \(d\). That is,
+
+\begin{align}
+p(x) = \sum_i c_im_i=\sum_{\deg(m_i)< d}c_i m_i + \sum _{\deg (m_i)=d}c_im_i
+\end{align}
+
+Put \(r(x)= \sum_{\deg(m_i)< d}c_i m_i\) and \(q(x)=\sum _{\deg (m_i)=d}c_im_i\) to obtain \begin{align}
+p(x) = r(x) + q(x), \deg(r) <d, \deg (q)=d\label{eq:split-polynomial}
+\end{align}
+
+Observe that it need only be shown that \(r(x)\) is symmetric, since by definition~\ref{def:restricted-degree} \(p(x)\) is multilinear and therefore each variable in each monomial has degree at most one.
+
+Let's prove that \(r(x)\) is symmetric. We need to show that \(r(x)=r(\tau x)\) for any \(\tau \in S_n\), where \(S_n\) is the set of permutation operators on \(n\) elements.
+
+Assume for the sake of contradiction that there is a \(\tau \in S_n\) such that \(r(x)\neq r(\tau x)\) and thus \(r(x)-r(\tau x)\neq 0\). Hence, \(r(x)-r(\tau x) \in \mathbb R[x_1,\ldots, x_n]\) and is not the zero polynomial.
+
+Since \(r(x)-r(\tau x)\neq 0\) and since \(\deg(r) < d, \deg(\tau) < d\) , we get that \(\deg (r(x) - r(\tau x))< d\).
+
+At the same time, since \(p(x)\) is symmetric, \(p(x)=p(\tau x)\) for any \(\tau \in S_n\), which means that
+
+\begin{align}
+p(x) - p(\tau x)= r(x) - r (\tau x)+ q(x) - q(\tau x)=0
+\end{align}
+
+This means
+
+\begin{align}
+r(x) - r (\tau x) = q(\tau x) - q(x)
+\end{align}
+
+So, \(\deg(r(x) - r (\tau x)) = \deg(q(\tau x) - q(x))\). However, this yields a contradiction since \(\deg (r(x) - r(\tau x)) < d\) but, by assumption, \(\deg(q(\tau x) - q(x))=d\).
+
+Therefore, we conclude that \(r(x)- r(\tau x)= 0\) for any \(\tau \in S_n\) and thus \(r(x)\) is symmetric.
+
+Since \(r(x)\) is both multilinear and symmetric and since \(\deg(r)<d\), by the inductive hypothesis, we get \(a_k\) such that \(r(x) = \sum_{k = 0}^{d-1}a_k e_k\).
+
+Substitute this back into \eqref{eq:split-polynomial} to obtain
+
+\begin{align}
+p(x) =  \sum_{k = 0}^{d-1}a_k e_k + q(x), \deg (q)=d
+\end{align}
+
+It will suffice to show that \(q(x) = ce_d\), i.e., that \(q\) is a multiple of the \(d\)th elementary symmetric polynomial in \(n\) variables~(\ref{def:elementary-symmetric}).
+
+Let's first show that the coefficients in the expansion
+
+\[q(x)=\sum_{\deg(m_i)=d}c_im_i\]
+
+satisfy \(c_i=c_k\) for \(0 \leq i < k \leq \binom{n}{d}\). Assume otherwise. Assume there exist \(i\) and \(k\) satisfying \(0 \leq i < k \leq \binom{n}{d}\) such that \(c_i\neq c_k\).
+\end{proof}
+

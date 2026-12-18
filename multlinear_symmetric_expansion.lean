@@ -173,7 +173,7 @@ def symm_mln_vector_space : Submodule ℝ (MvPolynomial (Fin n) ℝ) where
 
 -- def esymm_in_esymm_mln_vpsace {n : ℕ} (k : ℕ) : symm_mln_vector_space n := ⟨MvPolynomial.esymm (Fin n) ℝ k, by unfold symm_mln_vector_space n; sorry⟩
 
--- A proof of this is also given by [Gopalan, section 2.2, proposition 2.12, page](https://sites.cc.gatech.edu/people/home/parik/RESEARCH/thesis.pdf).
+-- A proof of this is also given by [Gopalan, section 2.2, proposition 2.12, page 34](https://sites.cc.gatech.edu/people/home/parik/RESEARCH/thesis.pdf).
 
 -- lemma mlSym_sum_expansion {n : ℕ}
 --   (p : MvPolynomial (Fin n) ℝ)

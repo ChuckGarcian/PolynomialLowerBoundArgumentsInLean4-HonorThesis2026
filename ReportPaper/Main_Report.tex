@@ -28,7 +28,9 @@
 \textheight 635pt \textwidth 450pt
 
 \usepackage{amsthm,amssymb,mathrsfs,setspace,booktabs}
+\usepackage{comment}
 \usepackage{mathtools,amsmath,nccmath}
+\usepackage{listings}
 
 % UNCOMMENT REQUIRED PACKAGES. 
 % CAREFULLY REMOVE UNNECESSARY PACKAGES TO DECREASE COMPILE TIME.
@@ -197,6 +199,49 @@
 
 \addbibresource{ref.bib}
 
+\usepackage{titlesec}
+
+% Make every section start on a new page
+\newcommand{\sectionbreak}{\clearpage}
+
+\definecolor{keywordcolor}{rgb}{0.7, 0.1, 0.1}   % red
+\definecolor{tacticcolor}{rgb}{0.0, 0.1, 0.6}    % blue
+\definecolor{commentcolor}{rgb}{0.4, 0.4, 0.4}   % grey
+\definecolor{symbolcolor}{rgb}{0.0, 0.1, 0.6}    % blue
+\definecolor{sortcolor}{rgb}{0.1, 0.5, 0.1}      % green
+\definecolor{attributecolor}{rgb}{0.7, 0.1, 0.1} % red
+
+% Make the section font size \Huge and bold
+\titleformat{\section}
+  {\normalfont\Huge\bfseries}{\thesection}{1em}{}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+
+% Colors that lstlean.tex expects
+\definecolor{keywordcolor}{rgb}{0.7, 0.1, 0.1}   % red
+\definecolor{symbolcolor}{rgb}{0.0, 0.1, 0.6}    % blue
+\definecolor{sortcolor}{rgb}{0.1, 0.5, 0.1}      % green
+
+% Load the Lean language and make it the default
+\def\lstlanguagefiles{lstlean.tex}
+\lstset{language=lean}
+
+\usepackage{hyperref}
+\usepackage{xifthen}
+\newcommand*{\mathlibdef}[2][]{\href{https://leanprover-community.github.io/mathlib4_docs/find/?pattern=#2\#src}{\ifthenelse{\isempty{#1}}{\lean{#2}}{#1}}}
+
+% The custom block environment
+\lstnewenvironment{leancode}{\lstset{frame=single,language=lean,abovecaptionskip=-\medskipamount,basicstyle={\ttfamily\footnotesize}}}{}
+
+% Inline Lean names
+\newcommand{\lean}[1]{\texttt{#1}}  
+
+
+
 \begin{document}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -220,21 +265,24 @@
 % ========================== Main chapters start here ========================== %
 
 \input{Chapters/01_Introduction}
-\input{Chapters/02_Background}
-\input{Chapters/03_Symmtrization}
-\input{Chapters/04_ApplicationsPromise_Or}
-\input{Chapters/05_ApplicationsParity_lower_bound}
-\input{Chapters/06_Conclusion}
+\input{Chapters/02_Preliminaries}
+\input{Chapters/03_multilinear_symmetric_polynomials}
+\input{Chapters/04_symmetrization}
+\input{Chapters/05_Polynomial_Approximation}
+\input{Chapters/06_Application_Promise_OR_Lower_Bound}
+\input{Chapters/07_Conclusion}
 
 % You can either break down your chapter(s) into multiple TeX files or keep it all in one file
 % and quickly move between sections and subsections using 'the File Outline' box at the bottom
 % left of the screen.
 
 % Disable the next few lines if you do not require an appendix
-% \appendix
+\appendix
 % \appendixpage
 % \addappheadtotoc
 % \input{Appendices/A_AppA.tex}
+\input{Appendices/A_Nearest_Integer.tex}
+\input{Appendices/B_Lean4_Vector_Space.tex}
 
 % This sets in the bibliography. Refer to ref.bib for some convenient tips on
 % automating the citation generation process

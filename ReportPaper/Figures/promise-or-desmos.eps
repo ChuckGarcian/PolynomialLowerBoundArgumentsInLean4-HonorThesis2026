@@ -1,0 +1,54 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 400 400
+%%HiResBoundingBox: 0 0 400 400
+%%Title: Promise-Or lower bound
+%%Pages: 1
+%%EndComments
+%%Page: 1 1
+gsave
+0.5 0.5 scale
+newpath 0 0 moveto 800 0 lineto 800 800 lineto 0 800 lineto closepath clip newpath
+1 setgray 0 0 800 800 rectfill
+0 setgray
+1 setlinecap 1 setlinejoin
+% Horizontal and vertical boundaries.
+10 setlinewidth
+newpath 0 732 moveto 800 732 lineto stroke
+newpath 732 0 moveto 732 800 lineto stroke
+% Axes and arrowheads.
+3.8 setlinewidth
+newpath 4 54 moveto 789 54 lineto stroke
+newpath 54 4 moveto 54 789 lineto stroke
+/triangle { newpath moveto lineto lineto closepath fill } bind def
+797 54 765 45 765 63 triangle
+3 54 35 63 35 45 triangle
+54 797 45 765 63 765 triangle
+54 3 63 35 45 35 triangle
+% Tick marks.
+3 setlinewidth
+newpath 394 47 moveto 394 61 lineto stroke
+newpath 47 393 moveto 61 393 lineto stroke
+% Curve traced as Bezier segments from the supplied graph.
+5.5 setlinewidth
+newpath
+-12 11 moveto
+54 54 121 91 188 127 curveto
+275 174 353 220 421 280 curveto
+494 346 554 437 592 506 curveto
+650 608 697 696 735 805 curveto
+stroke
+% Dotted horizontal lines at 1/3 and 2/3.
+0.39 0.25 0.62 setrgbcolor
+/dot {newpath 0 360 arc fill} bind def
+0 32.4 800 { 280 10 dot } for
+0 32.4 800 { 506 10 dot } for
+% Numeric labels (from the supplied graph).
+/Helvetica findfont 34 scalefont setfont
+0 setgray 24 13 moveto (0) show
+21 722 moveto (1) show
+0.57 setgray
+366 16 moveto (0.5) show
+5 383 moveto (0.5) show
+grestore
+showpage
+%%EOF

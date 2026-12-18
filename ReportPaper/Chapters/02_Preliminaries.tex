@@ -1,0 +1,136 @@
+\section{Preliminaries}\label{sec:preliminaries}
+
+\begin{notation}\label{not:evaluation}
+For polynomial $p \in \mathbb F[x]$ we use the notation $p(x)\biggr|_{x=a}$ to denote the polynomial function of $p$. That is, $p(x)\biggr|_{x=a}$ is the function $\mathbb F\rightarrow \mathbb F$. In all other cases, $p(x)$ should understood as the abstract ring element in $\mathbb F[x]$.
+\end{notation}
+
+\subsection{Boolean functions and Hamming weight}
+
+\begin{notation}\label{not:functions}
+We will use $\Phi: \{0,1\}^n\rightarrow \{0,1\}$ to denote boolean functions and $f$ shall be used to denote the differentiable function $f\colon \mathbb R\rightarrow \mathbb R$.
+\end{notation}
+
+\begin{lemma}\label{lem:bitperm}
+Two bit vectors \(x, y \in \{0,1\}^n\) have the same count if and only if there exists a permutation \(\pi \in S_n\) such that \(\pi x = y\):
+
+\[
+\forall x, y \in \{0,1\}^n, \quad |x| = |y| \iff \exists\, \pi \in S_n : \pi x = y
+\]
+
+\end{lemma}
+
+\subsection{Multivariate polynomials in Lean 4}
+
+First we briefly recall how multivariate polynomials are represented in lean4.
+
+In lean4, multivariate polynomials are determined/characterized by exactly two parameters: their monomials and corresponding coefficients. In particular, for this paper we will have the following two definitions~(\ref{def:monomial},~\ref{def:coefficient}):
+
+\subsection{Monomials, coefficients, and support}
+
+\begin{definition}[Monomial]\label{def:monomial}
+Let \(p \in \mathbb R[x_1, \ldots, x_n]\) be a polynomial in \(n\) variables. A monomial in lean4 is given by an ordered tuple \(s=(s_0,s_1,\ldots, s_n)\), where the entries satisfy \(s_i \in \mathbb Z^+\) and determine the exponents of the monomial.
+\end{definition}
+
+\begin{definition}[Coefficient]\label{def:coefficient}
+Coefficients are the sequence \(\{c_i\}\), where elements are indexed by a monomial exponent vector \(s\).
+\end{definition}
+
+\begin{definition}[Support of a multivariate polynomial]\label{def:support}
+The support of a multivariate polynomial, denoted \(\operatorname{supp} p\), is the set of monomial exponent vectors with non-zero coefficients. That is, for \(p \in \mathbb R[x_1, \ldots, x_n]\),
+
+\begin{align}
+\operatorname{supp}{(p)} = \{s\colon c_{s}\neq0\}
+\end{align}
+\end{definition}
+
+Putting this together, we have the following characterization of a multivariate polynomial in lean four:
+
+\[
+p(x) = \sum_{s \in \operatorname{supp} (p)}c_s M_s(x), \quad M_s(x) = x_1^{s_1} x_2^{s_2}\dots x_n^{s_n}
+\]
+
+
+\begin{definition}[{\mathlibdef[Monomial Order]{MonomialOrder}}]
+[replace aeach definition with this kind so it links to mathlib]
+\end{definition}
+
+\begin{remark}\label{rem:lean-representation}
+The representation of the polynomial \(p\) given above is equal to 'MvPolynomial.as\_sum', 'MvPolynomial.monomial\_eq'.
+\end{remark}
+
+\subsection{Total degree and restricted degree}
+
+\begin{definition}[Degree of a multivariate polynomial]\label{def:total-degree}
+The degree of a multivariate polynomial, also called \emph{total degree}: take the sum of the degrees in each monomial; the max of this quantity is the degree of \(p\). That is, for \(p \in\mathbb R[x_1, \ldots, x_n]\),
+
+\[
+\deg (p)=\max \{s_1 + \ldots+ s_n\colon s\in \operatorname{supp} p\}
+\]
+
+\[
+\operatorname{totDeg} (p)=\max \{\deg(m_s)\colon s\in \operatorname{supp} p\}
+\]
+\end{definition}
+
+\begin{definition}[Restricted degree]\label{def:restricted-degree}
+Restricted degree is a submodule (a subspace) of polynomials whose degree is at most 1.
+\end{definition}
+
+\subsection{Elementary symmetric polynomials}
+
+We sample the following definition~\ref{def:elementary-symmetric} from \href{https://kconrad.math.uconn.edu/blurbs/galoistheory/symmfunction.pdf}{Keith Conrad}, and it will be the definition used in this paper; then we state the lean4 Mathlib equivalent.
+
+In lean4, we will contend with two definitions of elementary symmetric polynomials. The first is elementary symmetric polynomials as functions.
+
+\begin{definition}[kth elementary symmetric function in n variables]\label{def:elementary-symmetric}
+\leavevmode
+\begin{align}
+s_k = \sum_{1\leq i_1< \dots <i_k \leq n} x_{i_1} \ldots x_{i_k}
+\end{align}
+\end{definition}
+
+\begin{definition}[Power set of size k]\label{def:power-set}
+Let the power set of cardinality \(k\) of a set \(S = \{1, \ldots, n\}\) be the set of all subsets of \(S\) of size \(k\): \(P_k(n) = \{ b \subseteq [n] : |b| = k \}\).
+\end{definition}
+
+\subsection{Lean 4 definitions}\label{sec:lean-definitions}
+
+\lstdefinestyle{thesisLean}{
+  basicstyle=\linespread{1}\footnotesize\ttfamily,
+  keywordstyle=\bfseries\color{blue!42!black},
+  commentstyle=\color{black!68},
+  morekeywords={variable,open,structure,where,def,noncomputable,by,intro,rw,at,obtain,refine,exact,repeat,assumption,expose_names,if,then,else,fun},
+  morecomment=[s]{/-}{-/},
+  morecomment=[l]{--},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  breakindent=1.5em,
+  aboveskip=5pt,
+  belowskip=6pt,
+  mathescape=true
+}
+
+\begin{comment}
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.13}
+\noindent\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}ll@{}}
+\toprule
+\textbf{Definition} & & \textbf{Lean 4} \\
+\midrule
+\ref{def:monomial} & Monomial & \texttt{monomial m (p.coeff m)} \\
+\ref{def:coefficient} & Coefficient & \texttt{p.coeff m} \\
+\ref{def:support} & Support & \texttt{p.support} \\
+\ref{def:total-degree} & Total degree & \texttt{p.totalDegree} \\
+\ref{def:restricted-degree} & Restricted degree & \texttt{MvPolynomial.restrictDegree (Fin n) \(\mathbb R\) 1} \\
+\ref{def:elementary-symmetric} & Elementary symmetric & \texttt{MvPolynomial.esymm (Fin n) \(\mathbb R\) k} \\
+\ref{def:power-set} & Power set of size \(k\) & \texttt{Finset.univ.powersetCard k} \\
+\bottomrule
+\end{tabular*}
+\endgroup
+\end{comment}
+
+

@@ -1,0 +1,130 @@
+\section{The Promise-OR Lower Bound}
+
+\subsection{Definition of Promise-OR}
+
+\begin{definition}[Exact-Promise-OR]\label{def:exact-promise-or}
+Let $p_e\in\mathbb R[x_1,\ldots,x_n]$ be bounded by $0\leq p_e(x)\leq1$ for every $x\in\{0,1\}^n$, such that
+
+\[
+x\in\{0,1\}^n\implies
+p_e(x)=
+\begin{cases}
+0,&|x|=0\\
+1,&|x|=1\\
+\text{any value in }[0,1],&|x|\geq2
+\end{cases}
+\]
+\end{definition}
+
+\subsection{Approximation requirements}
+
+\begin{definition}[Apprimate-Promise-Or]\label{def:approx-promise-or}
+Let $p\in \mathbb R[x_1, \ldots, x_n]$. $p$ is said to approximate the promise OR function provided any $z \in \{0,1\}
+^n$ we have that
+
+\[
+\biggl\lvert \Phi_{OR}(z)-p(x_1,\ldots,x_n)\bigr|_{x_i=z_i}\biggr\rvert\leq \frac13
+\]
+\end{definition}
+
+\subsection{Reduction to a univariate polynomial}
+
+\begin{theorem}[Promise-Or lower bound]\label{thm:promiseor}
+If \(P\in \mathbb R[x]\) is a polynomial such that \(P\) approximates \(\mathsf{promiseOr}\)~(\ref{def:approx-promise-or}), then \(\deg(P)\geq \frac{\sqrt n}{2}\).
+
+\end{theorem}
+
+\begin{proof}
+\renewcommand{\qedsymbol}{\ensuremath{\blacksquare}}
+Since \(P\) is a multilinear, symmetric multivariate polynomial, by lemma~\ref{thm:symmetrization}, we obtain \(q \in \mathbb{R}[X]\) such that \(q\) agrees with \(P\) on Boolean inputs and such that \(\deg(q) \leq \deg(P)\).
+
+Since \(q\) is a univariate polynomial that agrees with \(P\) on all bit strings, we get that \(q\) also approximates promise or. That is, \(q(0)\leq \frac{1}{3}\) and \(q(1)\geq \frac{2}{3}\)~(\ref{def:exact-promise-or},~\ref{def:approx-promise-or}), and \(q\) is bounded on the integers, that is, if \(k \in \{0,1, \ldots, n\}\), then \(0 \leq q(k)\leq 1\).
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.45\linewidth]{Figures/promise-or-desmos.pdf}
+    \caption{$q(0)\leq \frac{1}{3}$ and $q(1)\geq \frac{2}{3}$.}
+    \label{fig:promise-or-desmos}
+\end{figure}
+
+\subsection{Establishing the lower bound}
+
+The derivative of the polynomial \(q(x)\), \(\lvert q^\prime(x)\rvert\), is continuous and differentiable and thus by the extreme value theorem obtains a maximum on the interval \([0, n]\); call it \(C_\text{max}\).
+
+So, by theorem~\ref{thm:markovcorollary} (mbc), the \(q\) degree is bounded below by this maximum \(C_\text{max}\) on the interval \([0,n]\).
+
+\begin{align}
+\deg(q) \geq \sqrt{\frac{nC_{\text{max}}}{1+C_{\text{max}}}}\label{eq:promise-degree}
+\end{align}
+
+Let's now show that \(C_\text{max}\geq \frac13\).
+
+In particular, by the mean value theorem, there is \(\alpha \in \mathbb{R}\) such that \(0 < \alpha < 1\) and \(\alpha\) satisfies \(q'(\alpha) = q(1) - q(0)\).
+
+However, since \(q\) approximates \(\mathsf {promiseOr}\), we get \(q(0) \leq \frac13\) and \(q(1) \geq \frac23\). Thus we get that \(q(1) - q(0) \geq \frac13\), and therefore the derivative at \(\alpha\) is bounded below by \(\frac13\): \(q'(\alpha) \geq \frac13\).
+
+At the same time, \(C_{max}\) is the largest value \(q^\prime(x)\) achieves in the closed interval \([0, n]\). So we conclude the derivative at \(\alpha\) must be no bigger: \(q'(\alpha) \leq C_\text{max}\), and so \(C_\text{max}\geq \frac{1}{3}\).
+
+Thence, we obtain the lower bound for \eqref{eq:promise-degree} by the following
+
+\begin{align}
+\deg(q) &\geq \sqrt{\frac{nC_{\text{max}}}{1+C_{\text{max}}}}\geq \sqrt{\frac{n\frac13}{1+\frac13}}\geq \frac{\sqrt{n}}{2}
+\end{align}
+
+We conclude by tag~\ref{thm:promiseor}
+
+\begin{align}
+\deg(p) \geq \deg(q) \geq \frac{\sqrt{n}}{2}
+\end{align}
+
+This completes the proof.
+\end{proof}
+
+\subsection{Lean 4 formalization}\label{sec:lean-promise}
+
+\noindent\textbf{The promise function}
+
+\begin{leancode}
+noncomputable def promise {n : $\mathbb{N}$} (x : Fin n $\to$ $\mathbb{R}$) : $\mathbb{R}$ :>=
+  if hammingNorm x = 0 then
+    0
+  else if hammingNorm x = 1 then
+    1
+  else
+    -1
+\end{leancode}
+
+\noindent\textbf{Exact-Promise-OR}~(Definition~\ref{def:exact-promise-or})
+\begin{leancode}
+structure mvexact_promise_or {n : $\mathbb{N}$}
+    (p : MvPol>ynomial (Fin n) $\mathbb{R}$) : Prop where
+  exact : $\forall$ x : Fin n $\to$ $\mathbb{R}$,
+    ($\forall$ i, (x i = 0 $\lor$ x i = 1)) $\land$ (hammingNorm x = 0 $\lor$ hammingNorm x = 1) $\to$
+    MvPolynomial.eval x p = promise x
+  bounded : $\forall$ x : Fin n $\to$ $\mathbb{R}$,
+    MvPolynomial.eval x p $\leq$ 1 $\land$ 0 $\leq$ MvPolynomial.eval x p
+\end{leancode}
+
+\noindent\textbf{Approximation requirements}~(Definition~\ref{def:approx-promise-or})
+
+\begin{leancode}
+structure mvapproximates_promise_or {n : $\mathbb{N}$}
+    (p : MvPolynomial (Fin n) $\mathbb{R}$) : Prop where
+  approx : $\forall$ x : Fin n $\to$ $\mathbb{R}$,
+    ($\forall$ i, (x i = 0 $\lor$ x i = 1)) $\land$ (hammingNorm x = 0 $\lor$ hammingNorm x = 1) $\to$
+    |MvPolynomial.eval x p - promise x| $\leq$ (1 / 3 : $\mathbb{R}$)
+  bounded : $\forall$ x : Fin n $\to$ $\mathbb{R}$,
+    MvPolynomial.eval x p $\leq$ 1 $\land$ 0 $\leq$ MvPolynomial.eval x p
+\end{leancode}
+
+\noindent\textbf{Univariate Promise-Or}
+
+\begin{leancode}
+structure uapproximates_promise_or {n : $\mathbb{N}$}
+    (q : Polynomial $\mathbb{R}$) : Prop where
+  approx : $\forall$ x : Fin n $\to$ $\mathbb{R}$,
+    ($\forall$ i, (x i = 0 $\lor$ x i = 1)) $\land$ (hammingNorm x = 0 $\lor$ hammingNorm x = 1) $\to$
+    |Polynomial.eval ($\textstyle\sum$ i, x i) q - promise x| $\leq$ (1 / 3 : $\mathbb{R}$)
+  bounded : $\forall$ x : Fin n $\to$ $\mathbb{R}$,
+    ($\forall$ i, (x i = 0 $\lor$ x i = 1)) $\to$ 0 $\leq$ Polynomial.eval ($\textstyle\sum$ i, x i) q $\land$ Polynomial.eval ($\textstyle\sum$ i, x i) q $\leq$ 1
+\end{leancode}

@@ -31,7 +31,6 @@ s_k = \sum_{1\leq i_1< \dots <i_k \leq n} x_{i_1} \ldots x_{i_k}
 
 
 
-
 **Definition: Power set of size k.** Let the power set of cardinality $k$ of a set $S = \{1, \ldots, n\}$ be the set of all subsets of $S$ of size $k$: $P_k(n) = \{ b \subseteq [n] : |b| = k \}$.
 
 [TODO: fill in or remove the empty display below]

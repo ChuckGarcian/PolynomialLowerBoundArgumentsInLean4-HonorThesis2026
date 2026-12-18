@@ -1,0 +1,81 @@
+\clearpage
+\section{Vector space of multilinear symmetric polynomials in Lean 4}
+\label{app:lean-vector}
+
+\noindent\hyperref[sec:vector-space]{\S\ref*{sec:vector-space}\quad Vector space characterization}
+
+\begin{leancode}
+variable (n : $\mathbb{N}$)
+
+open MvPolynomial
+
+structure is_symm_mln_polynomial {n : $\mathbb{N}$}
+    (p : MvPolynomial (Fin n) $\mathbb{R}$) : Prop where
+    hsym : MvPolynomial.IsSymmetric p
+    hmln : p $\in$ MvPolynomial.restrictDegree (Fin n) $\mathbb{R}$ 1
+
+def symm_mln_vector_space : Submodule $\mathbb{R}$ (MvPolynomial (Fin n) $\mathbb{R}$) where
+  /- The set of polynomials that are multlinear and symmetric. -/
+  carrier := {p | is_symm_mln_polynomial p}
+
+  /- The set of multi-linear symmetric polynomials is closed under addition. -/
+  add_mem' := by
+    /- Assume a and b are symm, muln polynomials. -/
+    intro a b ha hb
+
+    /- Let's show they are closed under addition. -/
+
+    /- Since a and b are in the set of multilinear symmetric polynomials, they
+    are both individually symmetric and multilinear. -/
+    rw [mem_ofPred] at ha
+    rw [mem_ofPred] at hb
+
+    obtain $\langle$hsym_a, hmln_a$\rangle$ := ha
+    obtain $\langle$hsym_b, hmln_b$\rangle$ := hb
+
+    /- It is sufficient to show that a + b is also symm and multilinear. -/
+    refine mem_ofPred.mpr ?_
+    refine { hsym := ?_, hmln := ?_ }
+
+    /- First, the sum of two symmetric polynomials is symmetric. Thus, a + b is also
+    symmetric. -/
+    (expose_names; exact IsSymmetric.add hsym_a hsym_b)
+
+
+    /- Secondly, since the set of multilinear polynomials is itself a vector space and since
+    a and b are both individually multilinear, we get that a + b must also be multilinear. -/
+    rw [Submodule.add_mem_iff_left (restrictDegree (Fin n) $\mathbb{R}$ 1) ?_]
+    repeat assumption
+
+  /- The set contains a zero element. -/
+  zero_mem' := by
+    /- This is true since 0 is both symmetric and multilinear. -/
+    refine mem_ofPred.mpr ?_
+    refine { hsym := ?_, hmln := ?_ }
+    exact IsSymmetric.zero
+    exact Submodule.zero_mem (restrictDegree (Fin n) $\mathbb{R}$ 1)
+
+  /- The set is closed under multiplication by constants in $\mathbb{R}$. -/
+  smul_mem' := by
+    /- Assume x is in the set of multilinear, symmetric polynomials and let c be
+    a real number. Let's prove that c$\bullet$x is also in the set of multilinear symmetric
+    polynomials. -/
+    intro c x hx
+
+    /- It is sufficient to show that cx is also symm and multilinear. -/
+    refine mem_ofPred.mpr ?_
+    refine { hsym := ?_, hmln := ?_ }
+
+    /- Since x in the set of multilinear symmetric polynomials, it is symmetric and multilinear. -/
+    rw [mem_ofPred] at hx
+    obtain $\langle$hsym_x, hmln_x$\rangle$ := hx
+
+    /- By properties of symmetric polynomials, a constant multiple of a symmetric polynomial
+    is still a symmetric polynomial. -/
+    exact IsSymmetric.smul c hsym_x
+
+    /- Since the set of multilinear polynomials is a vector space and since x is in such a set,
+    then cx must also be a multilinear polynomial. -/
+    refine Submodule.smul_mem (restrictDegree (Fin n) $\mathbb{R}$ 1) c ?_
+    exact hx.hmln
+\end{leancode}

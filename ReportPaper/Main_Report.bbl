@@ -19,31 +19,264 @@
 
 \refsection{0}
   \datalist[entry]{nty/global//global/global}
-    \entry{golub}{book}{}
+    \entry{ambainis2005polynomialdegreelowerbounds}{misc}{}
       \name{author}{1}{}{%
-        {{hash=276e79316561733d64abdf00f8e8ae48}{%
-           family={Src},
-           familyi={S\bibinitperiod}}}%
+        {{hash=e31a92768d141b505fd318b971262b73}{%
+           family={Ambainis},
+           familyi={A\bibinitperiod},
+           given={Andris},
+           giveni={A\bibinitperiod}}}%
       }
-      \list{publisher}{1}{%
-        {The John Hopkins University Press}%
-      }
-      \strng{namehash}{276e79316561733d64abdf00f8e8ae48}
-      \strng{fullhash}{276e79316561733d64abdf00f8e8ae48}
-      \strng{bibnamehash}{276e79316561733d64abdf00f8e8ae48}
-      \strng{authorbibnamehash}{276e79316561733d64abdf00f8e8ae48}
-      \strng{authornamehash}{276e79316561733d64abdf00f8e8ae48}
-      \strng{authorfullhash}{276e79316561733d64abdf00f8e8ae48}
-      \field{sortinit}{S}
-      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \strng{namehash}{e31a92768d141b505fd318b971262b73}
+      \strng{fullhash}{e31a92768d141b505fd318b971262b73}
+      \strng{bibnamehash}{e31a92768d141b505fd318b971262b73}
+      \strng{authorbibnamehash}{e31a92768d141b505fd318b971262b73}
+      \strng{authornamehash}{e31a92768d141b505fd318b971262b73}
+      \strng{authorfullhash}{e31a92768d141b505fd318b971262b73}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{series}{Second Edition}
-      \field{title}{Matrix Computations}
-      \field{year}{1989}
+      \field{eprintclass}{quant-ph}
+      \field{eprinttype}{arXiv}
+      \field{title}{Polynomial Degree and Lower Bounds in Quantum Complexity: Collision and Element Distinctness with Small Range}
+      \field{year}{2005}
       \true{nocite}
-      \field{pages}{xiii+283}
-      \range{pages}{-1}
+      \verb{eprint}
+      \verb quant-ph/0305179
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/quant-ph/0305179
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/quant-ph/0305179
+      \endverb
+    \endentry
+    \entry{bendavid2020cs860week5}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=d4e99e4cba01c0dad8977eede626022b}{%
+           family={Ben-David},
+           familyi={B\bibinithyphendelim D\bibinitperiod},
+           given={Shalev},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{d4e99e4cba01c0dad8977eede626022b}
+      \strng{fullhash}{d4e99e4cba01c0dad8977eede626022b}
+      \strng{bibnamehash}{d4e99e4cba01c0dad8977eede626022b}
+      \strng{authorbibnamehash}{d4e99e4cba01c0dad8977eede626022b}
+      \strng{authornamehash}{d4e99e4cba01c0dad8977eede626022b}
+      \strng{authorfullhash}{d4e99e4cba01c0dad8977eede626022b}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{CS 860 Lecture Notes, University of Waterloo}
+      \field{title}{Week 5: Polynomials, Part 1: Symmetrization}
+      \field{year}{2020}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://cs.uwaterloo.ca/~s4bendav/CS860/CS860S20week5.pdf
+      \endverb
+      \verb{url}
+      \verb https://cs.uwaterloo.ca/~s4bendav/CS860/CS860S20week5.pdf
+      \endverb
+    \endentry
+    \entry{ehlich1964schwankung}{article}{}
+      \name{author}{2}{}{%
+        {{hash=173eeee94cc75bf7d3d3320a703cd5f1}{%
+           family={Ehlich},
+           familyi={E\bibinitperiod},
+           given={Hartmut},
+           giveni={H\bibinitperiod}}}%
+        {{hash=7af3d53c7cbd3e53c59d84a2adc264f3}{%
+           family={Zeller},
+           familyi={Z\bibinitperiod},
+           given={Karl},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{b090c9fe07f456ec6e03c56654c77997}
+      \strng{fullhash}{b090c9fe07f456ec6e03c56654c77997}
+      \strng{bibnamehash}{b090c9fe07f456ec6e03c56654c77997}
+      \strng{authorbibnamehash}{b090c9fe07f456ec6e03c56654c77997}
+      \strng{authornamehash}{b090c9fe07f456ec6e03c56654c77997}
+      \strng{authorfullhash}{b090c9fe07f456ec6e03c56654c77997}
+      \field{sortinit}{E}
+      \field{sortinithash}{8da8a182d344d5b9047633dfc0cc9131}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Mathematische Zeitschrift}
+      \field{number}{1}
+      \field{title}{Schwankung von Polynomen zwischen Gitterpunkten}
+      \field{volume}{86}
+      \field{year}{1964}
+      \true{nocite}
+      \field{pages}{41\bibrangedash 44}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1007/BF01111276
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org
+      \endverb
+      \verb{url}
+      \verb https://doi.org
+      \endverb
+    \endentry
+    \entry{gopalan2006prop212}{thesis}{}
+      \name{author}{1}{}{%
+        {{hash=e678456039da9f7217c6ac3d2bdaca28}{%
+           family={Gopalan},
+           familyi={G\bibinitperiod},
+           given={Parikshit},
+           giveni={P\bibinitperiod}}}%
+      }
+      \list{institution}{1}{%
+        {Georgia Institute of Technology}%
+      }
+      \list{location}{1}{%
+        {Atlanta, GA}%
+      }
+      \strng{namehash}{e678456039da9f7217c6ac3d2bdaca28}
+      \strng{fullhash}{e678456039da9f7217c6ac3d2bdaca28}
+      \strng{bibnamehash}{e678456039da9f7217c6ac3d2bdaca28}
+      \strng{authorbibnamehash}{e678456039da9f7217c6ac3d2bdaca28}
+      \strng{authornamehash}{e678456039da9f7217c6ac3d2bdaca28}
+      \strng{authorfullhash}{e678456039da9f7217c6ac3d2bdaca28}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{chapter}{2.2}
+      \field{month}{8}
+      \field{note}{Proposition~2.12}
+      \field{title}{Computing with Polynomials over Composites}
+      \field{type}{{PhD} thesis}
+      \field{year}{2006}
+      \field{pages}{34}
+      \range{pages}{1}
+      \verb{urlraw}
+      \verb https://sites.cc.gatech.edu/people/home/parik/RESEARCH/thesis.pdf
+      \endverb
+      \verb{url}
+      \verb https://sites.cc.gatech.edu/people/home/parik/RESEARCH/thesis.pdf
+      \endverb
+    \endentry
+    \entry{guo2026formalizinggrobnerbasistheory}{misc}{}
+      \name{author}{4}{}{%
+        {{hash=cbc26ecd53c5e2afad21bd0eaf7a976f}{%
+           family={Guo},
+           familyi={G\bibinitperiod},
+           given={Junyu},
+           giveni={J\bibinitperiod}}}%
+        {{hash=d593e8699f81b8c04d8495374092ca21}{%
+           family={Shen},
+           familyi={S\bibinitperiod},
+           given={Hao},
+           giveni={H\bibinitperiod}}}%
+        {{hash=42951f9bed557c169a69ff0aabf68595}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Junqi},
+           giveni={J\bibinitperiod}}}%
+        {{hash=27dd2fd423a0b28c6f6eade13e744c1f}{%
+           family={Zhi},
+           familyi={Z\bibinitperiod},
+           given={Lihong},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{fcbec5e1e30b614ab03f4ae570676ae3}
+      \strng{fullhash}{48ea3b01ec9e6467194503e327178f50}
+      \strng{bibnamehash}{fcbec5e1e30b614ab03f4ae570676ae3}
+      \strng{authorbibnamehash}{fcbec5e1e30b614ab03f4ae570676ae3}
+      \strng{authornamehash}{fcbec5e1e30b614ab03f4ae570676ae3}
+      \strng{authorfullhash}{48ea3b01ec9e6467194503e327178f50}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{math.AC}
+      \field{eprinttype}{arXiv}
+      \field{title}{Formalizing Gröbner Basis Theory in Lean}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{eprint}
+      \verb 2602.12772
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2602.12772
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2602.12772
+      \endverb
+    \endentry
+    \entry{minsky1969perceptrons}{book}{}
+      \name{author}{2}{}{%
+        {{hash=2fe335dc52e059141e41e4fada160d64}{%
+           family={Minsky},
+           familyi={M\bibinitperiod},
+           given={Marvin},
+           giveni={M\bibinitperiod}}}%
+        {{hash=1c2a469ce4211d0d3369b692b74ee471}{%
+           family={Papert},
+           familyi={P\bibinitperiod},
+           given={Seymour},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Cambridge, MA}%
+      }
+      \list{publisher}{1}{%
+        {MIT Press}%
+      }
+      \strng{namehash}{b50bea5dca97e316780bd758a3cc428e}
+      \strng{fullhash}{b50bea5dca97e316780bd758a3cc428e}
+      \strng{bibnamehash}{b50bea5dca97e316780bd758a3cc428e}
+      \strng{authorbibnamehash}{b50bea5dca97e316780bd758a3cc428e}
+      \strng{authornamehash}{b50bea5dca97e316780bd758a3cc428e}
+      \strng{authorfullhash}{b50bea5dca97e316780bd758a3cc428e}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Perceptrons: An Introduction to Computational Geometry}
+      \field{year}{1969}
+      \true{nocite}
+    \endentry
+    \entry{rivlin1966comparison}{article}{}
+      \name{author}{2}{}{%
+        {{hash=f3e4755c5ddde84a0399f493d1a5939c}{%
+           family={Rivlin},
+           familyi={R\bibinitperiod},
+           given={Theodore\bibnamedelima J.},
+           giveni={T\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=9913801f56e57d8945580f8a3eed9af1}{%
+           family={Cheney},
+           familyi={C\bibinitperiod},
+           given={Elliott\bibnamedelima Ward},
+           giveni={E\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{777d04fb4b62da4d36a57a89695a805d}
+      \strng{fullhash}{777d04fb4b62da4d36a57a89695a805d}
+      \strng{bibnamehash}{777d04fb4b62da4d36a57a89695a805d}
+      \strng{authorbibnamehash}{777d04fb4b62da4d36a57a89695a805d}
+      \strng{authornamehash}{777d04fb4b62da4d36a57a89695a805d}
+      \strng{authorfullhash}{777d04fb4b62da4d36a57a89695a805d}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{SIAM Journal on Numerical Analysis}
+      \field{month}{6}
+      \field{number}{2}
+      \field{title}{A Comparison of Uniform Approximations on an Interval and a Finite Subset Thereof}
+      \field{volume}{3}
+      \field{year}{1966}
+      \true{nocite}
+      \field{pages}{311\bibrangedash 320}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1137/0703024
+      \endverb
     \endentry
   \enddatalist
 \endrefsection
