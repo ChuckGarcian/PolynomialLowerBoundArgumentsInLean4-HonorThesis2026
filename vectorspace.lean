@@ -184,12 +184,18 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 variable (n: ℕ)
 
 #check esymm (Fin n) ℝ
-
 #check esymm_is_basis n
 
 /- Two vector spaces are equal -/
+@[simp]
+lemma MS_le_E : (symm_mln_vector_space n) ≤ Submodule.span ℝ (Set.range (esymm (Fin n) ℝ)) := by
 
-lemma MS_le_E : (symm_mln_vector_space n) ≤ Submodule.span ℝ (Set.range (esymm (Fin n) ℝ)) := by sorry
+example (b : ι → V) (b_indep : LinearIndependent K b)
+    (b_spans : ∀ v, v ∈ Submodule.span K (Set.range b)) (i : ι) :
+    Basis.mk b_indep (fun v _ ↦ b_spans v) i = b i :=
+  Basis.mk_apply b_indep (fun v _ ↦ b_spans v) i
+
+@[simp]
 lemma E_le_MS : Submodule.span ℝ (Set.range (esymm (Fin n) ℝ)) ≤ symm_mln_vector_space n := by sorry
 
 @[simp]
@@ -197,28 +203,9 @@ lemma esymm_eq_mln_symm : symm_mln_vector_space n  = Submodule.span ℝ (Set.ran
 
 @[simp]
 theorem coe_basisEsymm (n : ℕ) : (fun k : ℕ => ((esymm_is_basis n k) : MvPolynomial (Fin n) ℝ)) = fun s => (esymm (Fin n) ℝ s)  := by simpa [funext_iff]
--- theorem coe_basisEsymm' (n : ℕ) : ((esymm_is_basis n) : ℕ → (MvPolynomial  (Fin n) ℝ)) = fun s => (esymm (Fin n) ℝ s)  := by simpa [funext_iff]
-
--- example (U : SunLike : FunLike (Basis ι R M) ι M where
-  -- coe b i := b.repr.symm (Finsupp.single i 1)
-  -- coe_injective f g h := repr_injective <| Libmodule K V) : Module K U := inferInstance
--- example (U : Submodule K V) : Module K {x : V // x ∈ U} := inferInstance
 
 
-#print Subtype
-#check Subtype.mk
-
--- #check FinsuFinsupppp.linearCombination_apply
-#check (esymm_is_basis n).repr
-
-#check (Submodule.span ℝ (Set.range (esymm (Fin n) ℝ))).subtype
-
-example
-    (n : ℕ)
-    (p : MvPolynomial (Fin n) ℝ)
-    (hp : p ∈ Submodule.span ℝ (Set.range (esymm (Fin n) ℝ))) :
-    (Submodule.span ℝ (Set.range (esymm (Fin n) ℝ))) := ⟨p, hp⟩
-
+@[simp]
 theorem expand_basisEsymm_as_exists
     (n : ℕ)
     (p : MvPolynomial (Fin n) ℝ)
@@ -227,6 +214,7 @@ theorem expand_basisEsymm_as_exists
     ∃ a : ℕ →₀ ℝ,
       a.sum (fun x c => c • esymm (Fin n) ℝ x) = p := by exact Finsupp.mem_span_range_iff_exists_finsupp.mp hp
 
+@[simp]
 theorem expand_from_submodule_esymm
     (n : ℕ)
     (p : MvPolynomial (Fin n) ℝ)
@@ -235,6 +223,7 @@ theorem expand_from_submodule_esymm
     ∃ a : ℕ →₀ ℝ,
       a.sum (fun x c => c • esymm (Fin n) ℝ x) = p := by exact Finsupp.mem_span_range_iff_exists_finsupp.mp hp
 
+@[simp]
 theorem expand_from_submodule_mln_symm
     (n : ℕ)
     (p : MvPolynomial (Fin n) ℝ)
@@ -245,35 +234,41 @@ theorem expand_from_submodule_mln_symm
       simp_all only [esymm_eq_mln_symm]
 
 
-theorem expand_basisEsymm
+#check Subtype.val
+
+theorem expand_basisEsymm'
     (n : ℕ)
     (p : MvPolynomial (Fin n) ℝ)
     (hp : p ∈ Submodule.span ℝ (Set.range (esymm (Fin n) ℝ)))
     : (((esymm_is_basis n).repr  ⟨p, hp⟩).sum fun x a => a • (esymm (Fin n) ℝ x)) = p := by
+    simpa [Submodule.subtype_apply, Finsupp.linearCombination_apply, Finsupp.sum] using congrArg (Subtype.val) ((esymm_is_basis n).linearCombination_repr ⟨p, hp⟩)
 
-    -- rw[(esymm_is_basis n).linearCombination_repr ⟨p, hp⟩]
-    have h1 := ((esymm_is_basis n).linearCombination_repr ⟨p, hp⟩)
 
-    -- simp
-    -- have:= (Submodule.span ℝ (Set.range (esymm (Fin n) ℝ))).subtype ⟨p , hp⟩
+
+theorem expand_basisEsymm
+    (n : ℕ)
+    (p : α)
+    (hp : p ∈ A)
+    : (((basis_of_B).repr  ⟨p, hp⟩).sum fun x a => x a ) = p := by
+
+
+
+theorem expand_basisEsymm
+    (n : ℕ)
+    (p : MvPolynomial (Fin n) ℝ)
+    (hp : p ∈ symm_mln_vector_space n)
+    : (((esymm_is_basis n).repr  ⟨p, hp⟩).sum fun x a => a • (esymm (Fin n) ℝ x)) = p := by
+
+
     have h := (esymm_is_basis n).linearCombination_repr ⟨p, hp⟩
-
     rw [Finsupp.linearCombination_apply] at h
     rw[Finsupp.sum] at h
-
-
     have := congrArg (fun x => (Submodule.span ℝ (Set.range (esymm (Fin n) ℝ))).subtype x) h
-
     rw[Submodule.subtype_apply] at this
     simp at this
-
     rw[Finsupp.sum]
     simp
     exact this
-
-
-
-#exit
 
 /-
     have := (coe_basisEsymm n)
