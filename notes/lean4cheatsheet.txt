@@ -99,4 +99,4 @@ real casted version.
   
   Let the infoview contain hypohtesis ha : x = y and hb : x ∈ A, then subst i deletes ha and leaves hb as y ∈ A.
 
-  
+18. hint, gives hint form mathlib

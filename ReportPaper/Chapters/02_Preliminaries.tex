@@ -1,10 +1,12 @@
 \section{Preliminaries}\label{sec:preliminaries}
 
+
 \begin{notation}\label{not:evaluation}
 For polynomial $p \in \mathbb F[x]$ we use the notation $p(x)\biggr|_{x=a}$ to denote the polynomial function of $p$. That is, $p(x)\biggr|_{x=a}$ is the function $\mathbb F\rightarrow \mathbb F$. In all other cases, $p(x)$ should understood as the abstract ring element in $\mathbb F[x]$.
 \end{notation}
 
 \subsection{Boolean functions and Hamming weight}
+
 
 \begin{notation}\label{not:functions}
 We will use $\Phi: \{0,1\}^n\rightarrow \{0,1\}$ to denote boolean functions and $f$ shall be used to denote the differentiable function $f\colon \mathbb R\rightarrow \mathbb R$.
@@ -25,7 +27,7 @@ First we briefly recall how multivariate polynomials are represented in lean4.
 
 In lean4, multivariate polynomials are determined/characterized by exactly two parameters: their monomials and corresponding coefficients. In particular, for this paper we will have the following two definitions~(\ref{def:monomial},~\ref{def:coefficient}):
 
-\subsection{Monomials, coefficients, and support}
+\subsubsection{Monomials, coefficients, and support}
 
 \begin{definition}[Monomial]\label{def:monomial}
 Let \(p \in \mathbb R[x_1, \ldots, x_n]\) be a polynomial in \(n\) variables. A monomial in lean4 is given by an ordered tuple \(s=(s_0,s_1,\ldots, s_n)\), where the entries satisfy \(s_i \in \mathbb Z^+\) and determine the exponents of the monomial.
