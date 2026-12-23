@@ -286,7 +286,7 @@ theorem thm2 : ∀ q: MvPolynomial σ Rat, MvPolynomial.IsSymmetric (symmetrizat
 
   /- Very very painful: Rewrite goal into a form that the 'sum_com' lemma likes -/
   obtain ⟨h3, hp⟩ := lemma1 (p := q) e
-
+  
   conv =>
     lhs
     enter [2]
