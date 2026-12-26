@@ -434,9 +434,9 @@ lemma mlSym_sum_expansion (d : ℕ) :
 
 
     /- What remains is to show q = ceₐd -/
-    -- rw [esymm_eq_sum_subtype (Fin n) ℝ (d + 1)]
     rw [MvPolynomial.C_mul']
     unfold q
+
 
     have : ∑ m ∈ S_qmon, (MvPolynomial.monomial m) (p.coeff m) =
            (∑ m ∈ S_qmon, MvPolynomial.monomial m c) := by sorry
@@ -458,5 +458,148 @@ lemma mlSym_sum_expansion (d : ℕ) :
     simp only [Algebra.smul_def, MvPolynomial.algebraMap_eq]
     simp
 
+example
+    (n d : ℕ)
+    (p : MvPolynomial (Fin n) ℝ)
+    (hpsym : p.IsSymmetric)
+    (hpdeg : p ∈ restrictDegree (Fin n) ℝ 1)
+    (hpdegleqze : p.totalDegree = d + 1) :
+    ∑ i ∈ {m ∈ p.support | ∑ j ∈ m.support, m j = d + 1},
+      ∏ a, MvPolynomial.X a ^ i a =
+        esymm (Fin n) ℝ (d + 1) := by
 
-    sorry
+  apply MvPolynomial.ext
+  intro m
+  by_contra h
+
+  apply h
+
+section
+variable (x : (Fin n) →₀ ℕ)
+variable (d : ℕ)
+
+#check x.support.sum
+#check (x.support.sum fun _ e =>  e)
+#check (x.support.sum fun _ val => val)
+#check d + 1
+#check (x.support.sum (fun val =>  x val) = d + 1)
+#check fun a b => (if (a ∈ x.support) then MvPolynomial.X a else 0)
+end
+
+section
+variable (p : MvPolynomial (Fin n) ℝ)
+variable (d : ℕ)
+#check p.support
+#check p.support.filter (fun m => (m.support.sum (fun val =>  m val) = d + 1))
+#check p.support.sum fun x => x
+
+
+end
+
+#check (MvPolynomial.X (σ := Fin n) (R:=ℝ))
+
+
+lemma lma1226
+  {n d : ℕ}
+  (p : MvPolynomial (Fin n) ℝ)
+  (hpsymm : IsSymmetric p)
+  (hpdeg : p ∈ restrictDegree (Fin n) ℝ 1)
+  :
+  ∀ b ∈ powersetCard (d + 1) Finset.univ, (∑ x ∈ b, single x 1) ∈ p.support
+    ↔ p.totalDegree = d + 1 := by sorry
+
+
+example
+    {n d : ℕ}
+    (p : MvPolynomial (Fin n) ℝ)
+    -- (heq_coeffs : ∀m ∈ p.support.filter (fun m => (m.support.sum (fun val =>  m val) = d + 1)), p.coeff m = c)
+    (hpsymm : IsSymmetric p)
+    (hpdeg : p ∈ restrictDegree (Fin n) ℝ 1)
+    (hpdegleqze : p.totalDegree = d + 1) :
+    ∑ i ∈ p.support.filter (fun m => (m.support.sum (fun val =>  m val) = d + 1)),
+      ∏ a, MvPolynomial.X a ^ i a =
+        esymm (Fin n) ℝ (d + 1) := by
+
+  -- Every exponent is one or zero
+  have hbit : ∀ m ∈ p.support, ∀ i ∈ m.support, m i = 1 := by
+      intro m hm
+      intro i hi
+      rw [mem_restrictDegree (Fin n) p 1] at hpdeg
+      specialize hpdeg m hm i
+      grind
+
+  /- Fix a monomial m in p. The sum of all the exponents in m equals the
+  number of non-zero exponents of m (the cardinality of the support of m's exponent vector).
+  -/
+  have hcard : ∀ m ∈ p.support,
+      (∑ i ∈ m.support, m i) = m.support.card := by
+      intro m hm
+      rw [Finset.card_eq_sum_ones m.support]
+      apply Finset.sum_congr
+      rfl
+      apply hbit
+      exact hm
+
+  -- Let's show there is a bijection between the sets sets that both polynomiasl sum over
+  unfold esymm
+  refine Finset.sum_bij ?_ ?_ ?_ ?_ ?_
+
+  -- map from support of input polynomial to support of esymmm
+  · exact fun a _ => a.support
+
+  --  function is Well-defined
+  · intro a ha
+    grind
+
+  -- Injectivity
+  · intro a1 ha1 a2 ha2 heq
+    grind
+
+
+  -- Surjectivity
+  · intro b hb
+    simp only [mem_filter, MvPolynomial.mem_support_iff, ne_eq, exists_prop]
+
+    -- Let's prove that the exponent vector that puts 1 for every i ∈ b works
+    refine ⟨Finsupp.indicator b (fun i _ => 1), ?_, ?_⟩
+    · apply And.intro
+
+      -- Prove that the coefficent of our choice in p is non-zero
+      · simpa [indicator_eq_sum_single b fun x ↦ 1] using
+                    (lma1226 p hpsymm hpdeg b (by grind)).mpr hpdegleqze
+
+      -- Prove that indeed the total degree of the monomial given by choice vector is equal to d+1
+      · simp
+        rw [indicator_eq_sum_single b fun x ↦ 1,
+        show (∑ x ∈ b, single x 1).support =  b by
+          ext α;
+          rw [support_sum_eq_biUnion b ?_];
+          grind; simp]
+        grind
+
+    -- Prove that the support of our chosen vector equals b
+    · aesop
+
+  -- Equality of summands
+  · simp
+    intro α h1 h2
+    simp_all only [MvPolynomial.mem_support_iff, ne_eq, Finsupp.mem_support_iff, not_false_eq_true]
+
+    -- Rewrite rhs into a conditional product that sets each factor to either 1 or k dependeing on wether k ∈ a.support, for k =0,1,2…, n
+    rw [← Fintype.prod_ite_mem α.support MvPolynomial.X]
+
+    -- Left hand side can be written as a product as i ranges from 0 to n, of conditional factors such that each factor is X^{aᵢ} only if a ∈ a.support, and 1 other wise
+    have : ∏ i : Fin n, ((MvPolynomial.X (σ := Fin n) (R:=ℝ)) i )^ α i =  ∏ i : Fin n, if (i ∈ α.support) then MvPolynomial.X i else 1 := by
+      /- Let i ∈ {0,1, …, n}, let's show x^{αᵢ} = condtional -/
+      simp; congr; funext i; split
+
+      /- Deconstruct conditional function by cases. -/
+      /- Assume αᵢ = 0. -/
+      case isTrue hze =>
+        simp_all only [not_false_eq_true, pow_zero]
+
+      /- Now assume αᵢ > 0 -/
+      case isFalse hnze =>
+        simp_all only [not_false_eq_true, one_ne_zero, pow_one]
+
+    grind

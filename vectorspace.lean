@@ -270,20 +270,25 @@ lemma esymm_span_eq (n : ℕ) :
 #check Finsupp.linearCombination
 #check  Finsupp.linearCombination ℝ Subtype.val
 
-example
-      (p : MvPolynomial (Fin n) ℝ)
-      (hp : p ∈ symm_mln_vector_space n)
-    : p ∈ Submodule.span ℝ (Set.range fun k ↦ esymm (Fin n) ℝ ↑k) :=
-  by
+-- example
 
-  rw [Finsupp.mem_span_range_iff_exists_finsupp]
+--     : ∀ (p : MvPolynomial (Fin n) ℝ), p ∈ symm_mln_vector_space n → p ∈ Submodule.span ℝ (Set.range fun k ↦ esymm (Fin n) ℝ ↑k) :=
+--   by
+
+--   --
 
   -- Bind 'p.totaldegree' to the variable n
-  generalize hn : p.totalDegree = d
-
-  -- Let's induct on the total degree of the mvpolynomial p.
-  induction d with
+  example :
+      ∀ (p : MvPolynomial (Fin n) ℝ),
+        p ∈ symm_mln_vector_space n →
+        p ∈ Submodule.span ℝ
+          (Set.range fun k ↦ esymm (Fin n) ℝ ↑k) := by
+    intro p hp
+    generalize hd : p.totalDegree = d
+    induction d generalizing p with
   | zero =>
+    rw [Finsupp.mem_span_range_iff_exists_finsupp]
+
     /- Let the base case be that d = 0.
     We must show there is some constant a₀, so that p = a₀e₀, where e₀ is the 0th
     elementary symmetric polynomial in n variables, given by e₀ = 1. -/
@@ -400,15 +405,16 @@ example
     set q := ∑ m ∈ p.support with ∑ i ∈ m.support, m i = d + 1, (MvPolynomial.monomial m) (p.coeff m)
 
     /- Let's prove p (x) = a₀ e₀ = a₀. -/
-    have hrsymm : IsSymmetric r := by sorry
-    have hrmln : r ∈ restrictDegree (Fin n) ℝ 1 := by sorry
+    -- have hrsymm : IsSymmetric r := by sorry
+    -- have hrmln : r ∈ restrictDegree (Fin n) ℝ 1 := by sorry
+    have hr_mem_symm_mln : r ∈ symm_mln_vector_space n := by sorry
     have hrtotdegd : r.totalDegree = d := by sorry
 
     /- By the induction assumption, there are a's such that r(x) can be expanded
     as a linear combination of elementary symmetric polynomials. -/
-    
-    specialize inductive_assumption r hrsymm hrmln hrtotdegd
-    obtain ⟨r_coeffs, r_esymm_expansion⟩ := inductive_assumption
+
+
+    specialize inductive_assumption r hr_mem_symm_mln hrtotdegd
 
     /- Let S be the set of monomials with total degree equal to d + 1;
     that is, S contains all the monomials of q. -/
