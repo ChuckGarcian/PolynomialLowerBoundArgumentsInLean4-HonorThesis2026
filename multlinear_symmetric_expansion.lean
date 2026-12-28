@@ -130,17 +130,17 @@ example
   p.coeff x = p.coeff y ↔ x.degree = y.degree := by sorry
 
 -- Every exponent is one or zero
-@[simp]
-lemma hbit
-    {n : ℕ}
-    (p : MvPolynomial (Fin n) ℝ)
-    (hpdeg : p ∈ restrictDegree (Fin n) ℝ 1) :
-    ∀ m ∈ p.support, ∀ i ∈ m.support, m i = 1 := by
-      intro m hm
-      intro i hi
-      rw [mem_restrictDegree (Fin n) p 1] at hpdeg
-      specialize hpdeg m hm i
-      grind
+-- @[simp]
+-- lemma hbit
+--     {n : ℕ}
+--     (p : MvPolynomial (Fin n) ℝ)
+--     (hpdeg : p ∈ restrictDegree (Fin n) ℝ 1) :
+--     ∀ m ∈ p.support, ∀ i ∈ m.support, m i = 1 := by
+--       intro m hm
+--       intro i hi
+--       rw [mem_restrictDegree (Fin n) p 1] at hpdeg
+--       specialize hpdeg m hm i
+--       grind
 
 /- Fix a monomial m in p. The sum of all the exponents in m equals the
 number of non-zero exponents of m (the cardinality of the support of m's exponent vector).
@@ -175,6 +175,9 @@ example
   ∃ a : β, τ a = b := by exact ⟨τ.symm b, τ.apply_symm_apply b⟩
 
 @[simp]
+/-
+
+-/
 lemma hperms27h1
     {n : ℕ}
     (p : MvPolynomial (Fin n) ℝ)
@@ -182,7 +185,6 @@ lemma hperms27h1
     (y : Fin n →₀ ℕ)
     (hx : x ∈ p.support)
     (hy : y ∈ p.support)
-    (hpsym : p.IsSymmetric)
     (hpdeg : p ∈ restrictDegree (Fin n) ℝ 1)
     :
     x.degree = y.degree ↔
@@ -214,6 +216,7 @@ lemma hperms27h1
 
       have hcardx := hcardeq x hx
       have hcardy := hcardeq y hy
+
 
       /- Now let's prove the claim -/
       apply Iff.intro
@@ -325,9 +328,11 @@ lemma hqcoeffs_all_eq
       ∀ m ∈ {s ∈ p.support | s.degree = d+1},
         ∀ n ∈ {s ∈ p.support | s.degree = d+1},
           p.coeff m = p.coeff n := by
+
           suffices ∀ y ∈ p.support, ∀ x ∈ p.support, y.degree = x.degree → p.coeff y = p.coeff x from by grind
 
           intro y hy x hx heq
+          have := eq_deg_iff_perm_inv
           have h := (hperms27h1 p y x hy hx hpsym hpdeg).mp heq
           obtain ⟨τ, hτ⟩ := h
 
@@ -354,7 +359,6 @@ lemma hqcoeffs_all_eq
             rw[a]
 
           exact this hτ
-
 
 
 example
@@ -386,14 +390,8 @@ example
     set r := ∑ m ∈ p.support with ∑ i ∈ m.support, m i < d + 1, (MvPolynomial.monomial m) (p.coeff m)
 
     set q := ∑ m ∈ p.support with ∑ i ∈ m.support, m i = d + 1, (MvPolynomial.monomial m) (p.coeff m)
-    -- {m ∈ p.support | m.degree = d}
+
     let := ((List.range (d+2)).map (fun i =>  {m ∈ p.support | m.degree = i})).toFinset
-
-
-    -- let := ((List.range (n + 1)).map (fun i =>  Type_ p i))
-
-
-
 
     /- Let's prove p (x) = a₀ e₀ = a₀. -/
     have hrsymm : IsSymmetric r := by sorry
@@ -405,186 +403,8 @@ example
     specialize inductive_assumption r hrsymm hrmln hrtotdegd
     obtain ⟨r_coeffs, r_esymm_expansion⟩ := inductive_assumption
 
-      -- Every exponent is one or zero
-
-
-    have hbit : ∀ m ∈ p.support, ∀ i ∈ m.support, m i = 1 := by sorry
-    /- Fix a monomial m in p. The sum of all the exponents in m equals the
-    number of non-zero exponents of m (the cardinality of the support of m's exponent vector).
-    -/
-    have hcard : ∀ m ∈ p.support,
-        (∑ i ∈ m.support, m i) = m.support.card := by
-        intro m hm
-        rw [Finset.card_eq_sum_ones m.support]
-        apply Finset.sum_congr
-        rfl
-        apply hbit
-        exact hm
-
-      -- ∀ e : Perm σ, rename e φ = φ
-    -- have hperms : ∀ x y, x ∈ p.support ∧ y ∈ p.support → (p.coeff x = p.coeff y ↔ #x.support = #y.support) := by sorry
-
-    /- have hperms27h1 :
-        ∀ x ∈ p.support, ∀ y ∈ p.support,
-          #x.support = #y.support ↔
-          ∃ τ : Perm (Fin n), x = Finsupp.equivMapDomain τ y := by sorry -/
-
-    /- Let ψ ∈ symm_mln, then for any permutation, x and it's permutation in ψ have the same
-    count iff they -/
-    /-have hperms27h2 :
-        ∀ x ∈ p.support, ∀ y ∈ p.support,
-          ∃ τ : Perm (Fin n), x = Finsupp.equivMapDomain τ y →
-          p.coeff x = (p.rename τ).coeff y := by
-
-              intro τ x hx heq
-
-              have : Finsupp.equivMapDomain τ x ∈ p.support := by sorry
-              sorry-/
-              -- congr
-
-
-
-
-
-
-    -- have hperms27h3 :
-        -- ∀ x ∈ p.support, ∀ y ∈ p.support,
-    --       p.coeff x = p.coeff (y)
-    --             ↔
-    --       #x.support = #(Finsupp.equivMapDomain τ x).support := by sorry
-
--- #check equivOfCardEq
-    -- ∀ x y, x ∈ p.support ∧ y ∈ p.support → (p.coeff x = p.coeff y ↔ #x.support = #y.support) := by sorry
-    -- have hperms' : ∀ x y, x ∈ p.support ∧ y ∈ p.support → (p.coeff x = p.coeff y ↔ ∃ τ : Perm (Fin n),  (Finsupp.equivMapDomain τ x).support = (y.support)) := by sorry
-    -- have hperms'' : ∀ x y, x ∈ p.support ∧ y ∈ p.support → (p.coeff x = p.coeff y ↔ ∃ τ : Perm (Fin n),  (count (Finsupp.equivMapDomain τ x)) = (count y)):= by sorry
-
-        -- intro x y ⟨hx, hy⟩
-        -- rw [degree_apply y]
-        -- rw [degree_apply x]
-
-        -- apply Iff.intro
-        -- case mp =>
-        --   intro h
-        --   sorry
-        -- case mpr =>
-        --   intro h
-
-
-    /- Let S be the set of monomials with total degree equal to d + 1;
-    that is, S contains all the monomials of q. -/
-    -- let S_qmon := p.support.filter (fun n => (∑ i ∈ n.support, n i) = d + 1)
-    -- let S_qmon := {m ∈ p.support | m.degree = d + 1}
-
-    -- Can this be made an iff? I don't think so, not with the current statement assumptions-- two coefficients can be the same but have different exponent vectors.
-
-    have hppp :
-    ∀ x ∈ p.support, ∀ y ∈ p.support,
-      (count x) = (count y) → p.coeff x = p.coeff y:= by
-      intro x hx y hy
-      rw [degree_apply y]
-      rw [degree_apply x]
-      have honex := hbit x hx
-      have honey := hbit y hy
-
-      intro h
-
-      specialize hperms27h1 x hx y hy
-
-      have hcard : (#x.support = #y.support) := by grind
-      replace hperms := hperms27h1.mp hcard
-
-      have := hperms27h2 x hx y hy
-
-      have := hperms.choose
-
-
-
-
-      -- grind
-
-        -- obtain ⟨w, h⟩ := hperms
-
-        -- simp_rw [degree_apply y] at h
-        -- simp_rw [degree_apply (equivMapDomain _ _)] at h
-
-        -- have hxpinp : equivMapDomain w x ∈ p.support := by sorry
-
-        -- have honepx := hbit (equivMapDomain w x) hxpinp
-        -- have hcardpx := hcard (equivMapDomain w x) hxpinp
-
-        -- have hcardy := hcard y hy
-        -- have hcard : (#(equivMapDomain w x).support = #y.support) := by grind
-
-        -- have cardeq : #(equivMapDomain w x).support = #x.support := by sorry
-        -- grind
-
-
-        -- have : w.trans w.symm = 1 := by exact (Equiv.trans_cancel_left w (Equiv.symm w) 1).mpr rfl
-        -- have : (equivMapDomain (w.trans w.symm) x) = (equivMapDomain 1 x) := by grind
-
-        -- rw[← h]
-
-        -- apply symm
-
-
-        -- refine Finset.sum_equiv ?_ (fun i ↦ ?_) ?_
-
-
-        -- have hcardx := hcard x hx
-        -- have hcardy := hcard y hy
-
-        -- have hcard : (#x.support = #y.support) := by grind
-
-
-        -- simp at h
-
-
-
-
-
-        -- sorry
-      -- case mpr =>
-        -- intro h
-        -- specialize hperms x y ⟨hx, hy⟩
-        -- apply hperms.mpr
-        -- grind
-
-/-
-        have hcardx := hcard x hx
-        have hcardy := hcard y hy
-        have hcard : (#x.support = #y.support) := by grind
-
-
-        let rh : Perm (Fin n) :=   Equiv.extendSubtype ((Finset.equivOfCardEq hcard))
-        refine ⟨rh, ?_⟩
-
-        congr
-        have hperminp : (equivMapDomain rh x) ∈ p.support := by sorry
-        have honeperm := hbit (equivMapDomain rh x) hperminp
-        have : (equivMapDomain rh x).support = y.support := by sorry
-        grind
-
--/
-
-
-
-
-
     /- Observe that all coefficients in q are equal to each other. -/
-    -- have : p.coeff m = p.coeff n ↔ m.degree = n.degree:= by sorry
-    have hqcoeffs_all_eq :
-      ∀ m ∈ {s ∈ p.support | s.degree = d+1},
-        ∀ n ∈ {s ∈ p.support | s.degree = d+1},
-          p.coeff m = p.coeff n := by grind
-
-          /-simp_all only [MvPolynomial.mem_support_iff,
-            AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_sum, Finsupp.coe_add, coe_finsetSum,
-            Pi.add_apply, Finset.sum_apply, MvPolynomial.coeff_C_mul, ne_eq,
-            Finsupp.mem_support_iff, not_false_eq_true, and_imp, mem_filter,
-            Nat.add_left_cancel_iff, implies_true] -/
-
-    /- S.Nonempty is defined as the proposition: ∃ x : α, x ∈ S -/
-    -- let c' : ℝ := if h : (∃ x, x ∈ S) then p.coeff h.choose else 0
+    have hqcoeffs_all_eq := hqcoeffs_all_eq (d := d) p hpsym hpdeg
 
     /- Choose an arbitrary coefficient in q. -/
     let c : ℝ := if h : {m ∈ p.support | m.degree = d + 1}.Nonempty then p.coeff h.choose else 0
@@ -618,7 +438,7 @@ example
     rw?? -/
     rw [Finset.sum_range_succ]
 
-    -- /- Since f assigns values in the domain, x, that satisfy x≤ d, the image of r_coeffs on x, we can substitute that in the goal. -/
+    /- Since f assigns values in the domain, x, that satisfy x≤ d, the image of r_coeffs on x, we can substitute that in the goal. -/
     /- In each split summation, substitute in f according to how we defined it above. -/
     unfold f
     rw [show ∑ x ∈ Finset.range (d + 1), MvPolynomial.C (f x) * esymm (Fin n) ℝ x = ∑ x ∈ Finset.range (d + 1), MvPolynomial.C (r_coeffs x) * esymm (Fin n) ℝ x by sorry]
@@ -634,27 +454,9 @@ example
     the induction assumption; cancel them. -/
     simp
 
-
     /- What remains is to show q = ceₐd -/
     rw [MvPolynomial.C_mul']
     unfold q
-    -- have hpnpnempty : p.support.Nonempty:= by sorry
-    -- obtain ⟨a, ha, haa⟩ := Finset.exists_mem_eq_sup p.support hpnpnempty fun x => x.sum fun _ e => e
-
-    -- have : ∃ m ∈ p.support, (m.sum fun _ e => e) = p.totalDegree := by
-    --   have h : p.totalDegree ≠ 0 → p ≠ 0 :=
-    --     not_imp_not.mpr (by
-    --       intro hp
-    --       rw [hp, MvPolynomial.totalDegree_zero])
-
-    --   have hsupp : p.support.Nonempty := Finsupp.support_nonempty_iff.mpr (by hint)
-    --   obtain ⟨m, hm, hdeg⟩ := Finset.exists_mem_eq_sup p.support hsupp (fun s => s.sum fun _ e => e)
-    --   exact ⟨m, hm, hdeg.symm⟩
-
-
-    -- have := p.totalDegree
-
-
 
     have : ∑ m ∈ S_qmon, (MvPolynomial.monomial m) (p.coeff m) =
            (∑ m ∈ S_qmon, MvPolynomial.monomial m c) := by simp_all only [AddMonoidAlgebra.coeff_add,
@@ -678,7 +480,6 @@ example
     simp only [Algebra.smul_def, MvPolynomial.algebraMap_eq]
     simp
 
-#exit
 
 example
     (n d : ℕ)
