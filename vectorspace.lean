@@ -7,6 +7,8 @@ import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.Data.Finset.Sum
 import Mathlib.LinearAlgebra.LinearIndependent.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.RingTheory.MvPolynomial.Homogeneous
+import Mathlib.LinearAlgebra.Span.Basic
 
 
 open Module MvPolynomial
@@ -260,6 +262,104 @@ lemma esymm_span_eq (n : ℕ) :
     rintro _ ⟨k, rfl⟩
     apply esymm_mem
   · intro p hp
+
+    rw [Submodule.mem_span_range_iff_exists_fun]
+    let q : Fin (n + 1) → MvPolynomial (Fin n) ℝ := fun k => MvPolynomial.homogeneousComponent k.val p
+    have hq : ∀ k : Fin (n + 1), ∃ c : ℝ,
+      q k = c • esymm (Fin n) ℝ k := by
+      intro k
+
+      have : (q k).IsSymmetric := by sorry
+      have : (q k) ∈ restrictDegree (Fin n) ℝ 1 := by sorry
+
+      -- (homogeneousComponent n p).support = {c ∈ p.support | c.degree = n}
+      have : (q k).totalDegree = k := by sorry
+
+      -- The k degree homogeneous component of p
+      have hqk_expansion : q k = homogeneousComponent k p := by rfl
+      rw[homogeneousComponent_apply] at hqk_expansion
+      -- coeff_homogeneousComponent
+
+      have hqcoeffs_all_eq :
+        ∀ m ∈ {s ∈ p.support | s.degree = k.val},
+          ∀ n ∈ {s ∈ p.support | s.degree = k.val},
+            p.coeff m = p.coeff n := by
+
+        sorry
+
+
+      /- Choose an arbitrary coefficient in q. -/
+      let c : ℝ := if h : {m ∈ p.support | m.degree = k.val}.Nonempty then p.coeff h.choose else 0
+
+      /- Let's show every monomial in q has the same coefficient c -/
+      have hc : ∀ m ∈ {m ∈ p.support | m.degree = k.val}, p.coeff m = c := by
+        intro m hm
+        unfold c
+
+        /- We discuss the two cases depending on whether S is empty or not -/
+        split
+
+        /- Assume S is not empty -/
+        case isTrue hS_nempty =>
+          apply hqcoeffs_all_eq m hm hS_nempty.choose hS_nempty.choose_spec
+
+        /- Assume S is empty; this is a contradiction since p has degree d + 1 -/
+        case isFalse hS_empty => grind
+
+      refine ⟨c, ?_⟩
+
+      rw[hqk_expansion]
+
+      have : ∑ d ∈ {m ∈ p.support | m.degree = k.val}, (monomial d) (p.coeff d) =
+      ∑ d ∈ {m ∈ p.support | m.degree = k.val}, (monomial d) c := by sorry
+      -- rw[this]
+
+      -- Factor out c
+      have : ∑ d ∈ {m ∈ p.support | m.degree = k.val}, (monomial d) (p.coeff d) =
+      c • ∑ d ∈ {m ∈ p.support | m.degree = k.val}, ∏ a, MvPolynomial.X a ^ d a := by sorry
+
+      rw[this]
+
+      replace this : ∑ d ∈ {m ∈ p.support | m.degree = k.val},
+                ∏ a, MvPolynomial.X a ^ d a
+                    = esymm (Fin n) ℝ k.val := by sorry
+
+      rw[this]
+
+
+    choose a ha using hq
+    refine ⟨a, ?_⟩
+
+    have : p = ∑k, q k := by sorry
+
+    rw [this]
+
+    -- Since both sums have summands that are equal when indexed at the same value, we get the claim
+    apply Finset.sum_congr rfl
+    intro x hx
+    specialize ha x
+    exact ha.symm
+
+-- #check Finset.sum_congr
+
+
+lemma b_spans' :
+    ⊤ ≤ Submodule.span ℝ (Set.range (esymm_basis' (n := n))) := by
+
+
+  rw [Submodule.top_le_span_range_iff_forall_exists_fun]
+
+
+  intro p
+
+  obtain ⟨p, hp ⟩ := p
+
+
+
+
+  sorry
+
+
 
 
     sorry
