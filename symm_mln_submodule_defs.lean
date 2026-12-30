@@ -18,6 +18,22 @@ import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
+/-
+  Author: Chuck Garcia
+
+  Description: This file defines multilinear symmetric polynomials as a vector
+  space. A basis for this vector space is shown in 'symm_mln_submodule_basis.lean'.
+
+  AI-Usage: This code file was written entirely by the author.
+  Lemmas and theorems were searched primarly searched through
+
+      - https://leansearch.net/
+      - https://www.leanexplore.com/
+      - Google search AI
+      - ChatGPT for lemma search only.
+
+-/
+
 open Nat hiding log
 open Finset
 open Set Finset
@@ -107,4 +123,23 @@ lemma mem_mln_symm (n : ℕ) (p : MvPolynomial (Fin n) ℝ)
 
 lemma esymm_mem (n k : ℕ) :
     esymm (Fin n) ℝ k ∈ symm_mln_vector_space n := by
-  sorry
+  constructor
+  · exact esymm_isSymmetric (Fin n) ℝ k
+  · intro a h
+    aesop
+    push_neg at h
+
+
+    have := (MvPolynomial.mem_restrictTotalDegree (σ := Fin n) (R := ℝ) 1)
+    sorry
+    specialize this MvPolynomial.esymm (Fin n) ℝ
+
+
+
+    rw [esymm_eq_sum_monomial (Fin n) ℝ k] at h
+
+
+    simp_all only [AddMonoidAlgebra.coeff_sum, coe_finsetSum, Finset.sum_apply,
+      MvPolynomial.coeff_monomial, sum_boole, ne_eq, cast_eq_zero, Finset.card_eq_zero,
+      filter_eq_empty_iff, mem_powersetCard, Finset.subset_univ, true_and, not_forall, not_imp,
+      Decidable.not_not]
