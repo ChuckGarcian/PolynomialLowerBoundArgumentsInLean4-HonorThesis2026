@@ -1,76 +1,25 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Finsupp.Multiset
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.RingTheory.MvPolynomial.Basic
-import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
-import Mathlib.Data.Finset.Sum
-import Mathlib.LinearAlgebra.LinearIndependent.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.LinearAlgebra.Span.Basic
-
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Analysis.Normed.Group.Defs
+import Mathlib.Analysis.InnerProductSpace.PiL2
+
 import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Real.Basic
-import Mathlib.InformationTheory.Hamming
-import Mathlib.RingTheory.MvPolynomial.Basic
-import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.Algebra.Polynomial.Degree.Defs
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.Algebra.Polynomial.Degree.Operations
-import Mathlib.RingTheory.Polynomial.Pochhammer
-import Mathlib.RingTheory.Binomial
-import Mathlib.Topology.Defs.Basic
-import Mathlib.Topology.UniformSpace.Real
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Continuous
-import Mathlib.Tactic.Cases
-import Mathlib.Data.Finset.Range
-import Mathlib.Data.Finset.Sort
-import Mathlib.Algebra.Group.Even
-import Mathlib.Tactic.Basic
-import Mathlib.SetTheory.Cardinal.Finite
-import Init.Classical
-import Mathlib.Data.Set.Card
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic.Common
-import Mathlib.Algebra.Ring.Parity
+import Mathlib.Data.Finsupp.Basic
 import Mathlib.Data.Finsupp.Defs
 import Mathlib.Data.Finsupp.Indicator
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-import Mathlib.Combinatorics.Additive.AP.Three.Behrend
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Set.Card.Arithmetic
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.InnerProductSpace.Convex
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Combinatorics.Additive.AP.Three.Defs
-import Mathlib.Combinatorics.Pigeonhole
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Algebra.Notation.Indicator
-import Mathlib.Data.Finsupp.Defs
-import Mathlib.Data.Finsupp.Fintype
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.Data.Real.Basic
+
 import Mathlib.Logic.Equiv.Fintype
-import Mathlib.Algebra.Order.Group.End
+
+import Mathlib.RingTheory.MvPolynomial.Basic
+import Mathlib.RingTheory.MvPolynomial.Homogeneous
+import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 
 import MyProject.symm_mln_vectorspace_defs
 
+/-
+Description: This file [finish]
+-/
 
-
-open Equiv Equiv.Perm
-
-open Finsupp Fintype
-
-
-
+open Equiv Equiv.Perm Finsupp Fintype
 
 open Nat hiding log
 open Finset Metric Real WithLp
@@ -78,12 +27,8 @@ open Set Finset
 open MvPolynomial BigOperators Finset Fintype Polynomial
 open Equiv (Perm)
 open scoped Pointwise
-
-
 open Finset Finsupp
-
 open Module MvPolynomial
-
 noncomputable section
 
 @[simp]
@@ -92,7 +37,7 @@ have the same hamming weight, then they are permutation invariant. -/
 /- Todo: It seems that this lemma can significantly be reduced by using
 'Equiv.Perm.exists_map_finset_eq' -- as I essentially reprove that here by first
 prinicipals. -/
-lemma eq_deg_iff_perm_inv
+lemma Finsupp.eq_deg_iff_perm_inv
     {n : ℕ}
     (x : Fin n →₀ ℕ)
     (y : Fin n →₀ ℕ)
@@ -226,16 +171,9 @@ theorem MvPolynomial.IsSymmetric.homogeneousComponent {σ R : Type*} [CommSemiri
     {p : MvPolynomial σ R} (hp : p.IsSymmetric) (k : ℕ) :
     (homogeneousComponent k p).IsSymmetric := fun e => by rw [rename_homogeneousComponent]; rw[hp e]
 
-    -- but this does not work by rw [rename_homogeneousComponent hp e]
-
-/-
-Two ideas for generalizations:
-
-~~1. Assume p is in symm_mln: x and y eq deg iff x and y both in supp homogenus component k of p~~
-2. Assume p is in symm_mln: x and y both in supp homogenus component k of p, then p.coef x = p.ceoff y.
--/
 
 /- Fact: All exponent vectors of a multlinear are binary bit vectors -/
+@[simp]
 lemma hbit
     {ψ : MvPolynomial (Fin n) ℝ}
     (hψ_mln : ψ ∈ restrictDegree (Fin n) ℝ 1)
@@ -247,54 +185,42 @@ lemma hbit
       specialize hψ_mln α hα i
       grind
 
-lemma MvPolynomial.mlnSymm.homogeneousComponent_eq_C_mul_esymm
-    {n : ℕ}
+@[simp]
+lemma homogeneousComponent.sum_singles
+    (n : ℕ)
     (p : MvPolynomial (Fin n) ℝ)
+    (k : Fin (n + 1)) :
+    (homogeneousComponent k) (∑ x ∈ p.support, (MvPolynomial.monomial x) 1)
+    =
+    ∑ d ∈ (homogeneousComponent k p).support, (monomial d) (1 : ℝ)  := by
+      rw [support_homogeneousComponent (↑k) p]
+      simp [map_sum,homogeneousComponent_apply]
+      simp [MvPolynomial.support_monomial, Finset.sum_filter, MvPolynomial.coeff_monomial]
+
+
+/-  Every monomial in the kth homogeneous component of a symmetric multilinear polynomial has equal coefficients
+has equal coefficients. -/
+lemma MvPolynomial.mlnSymm.homogeneousComponent_eq_coeffs
+    {n : ℕ}
+    {k : Fin (n + 1)}
+    {p : MvPolynomial (Fin n) ℝ}
     (hp : p ∈ symm_mln_vector_space n)
-    (k : Fin (n + 1))
     :
-    ∃ c : ℝ,
-      homogeneousComponent k p = c • homogeneousComponent k (∑ x ∈ p.support, monomial x 1)
-      ∧
-      (homogeneousComponent k p = 0 → c = 0)
-    := by
-
-  obtain ⟨hp_symm, hp_mln⟩ := hp
-
-  -- have hq_symm: (homogeneousComponent k p).IsSymmetric := MvPolynomial.IsSymmetric.homogeneousComponent hp_symm k
-  -- have hq_mln : (homogeneousComponent k p) ∈ restrictDegree (Fin n) ℝ 1 := by  sorry
-  -- have hq_deg_eq_k : (homogeneousComponent k p).totalDegree = k := by sorry
-
-  /- Fix a monomial m in p. The sum of all the exponents in m equals the
-  number of non-zero exponents of m (the cardinality of the support of m's exponent vector).
-  -/
-  have hcard : ∀ m ∈ p.support,
-      (∑ i ∈ m.support, m i) = m.support.card :=
-      fun m hm => by
-      rw [Finset.card_eq_sum_ones m.support]
-      exact Finset.sum_congr rfl (by apply hbit hp_mln hm)
-
-  /- Choose an arbitrary coefficient in homogenuous component k of polynomial p. -/
-  let c : ℝ := if h : {m ∈ p.support | m.degree = k.val}.Nonempty then p.coeff h.choose else 0
-
-  /- Let's show every monomial in q has the same coefficient c -/
-
-  /- Let's first show every exponent vector in Supp(p) with equal hamming weight
-  also has equal coefficients. -/
-  have hqcoeffs_all_eq :
-    ∀ m ∈ {s ∈ p.support | s.degree = k.val},
-      ∀ n ∈ {s ∈ p.support | s.degree = k.val},
+    ∀ m ∈ (homogeneousComponent k p).support,
+      ∀ n ∈ (homogeneousComponent k p).support,
         p.coeff m = p.coeff n := by
+
+      obtain ⟨hp_symm, hp_mln⟩ := hp
+
+      rw [support_homogeneousComponent]
 
       /- Fix any two exponent vectors, x and y,
       in the support of the the homogenius component k of polynomial p. -/
       suffices ∀ y ∈ p.support, ∀ x ∈ p.support, y.degree = x.degree → p.coeff y = p.coeff x from by grind
       /-
-      (1) Every element the support of p has same degree then their coefficients are equal.
+      (1) Every element the support of p has same degree than their coefficients are equal.
       (2) By h the kth homognenus component of p is nonzero, this means there is is some vector w
       in p with with degree equal to k and that has coefficient not zero.
-
-
       -/
       intro y hy x hx heq
       /- (1) Since they have equal hamming weights, there exists a permutation map τ, such that
@@ -329,43 +255,81 @@ lemma MvPolynomial.mlnSymm.homogeneousComponent_eq_C_mul_esymm
       /- By (1) and (2) we get the claim. -/
       exact this hτ
 
-  have hc : ∀ m ∈ {m ∈ p.support | m.degree = k.val}, p.coeff m = c := by
+
+lemma MvPolynomial.mlnSymm.homogeneousComponent_eq_C_mul_esymm
+    {n : ℕ}
+    (p : MvPolynomial (Fin n) ℝ)
+    (hp : p ∈ symm_mln_vector_space n)
+    (k : Fin (n + 1))
+    :
+    ∃ c : ℝ,
+      homogeneousComponent k p = c • homogeneousComponent k (∑ x ∈ p.support, monomial x 1)
+      ∧
+      (homogeneousComponent k p = 0 → c = 0)
+    := by
+
+  have hp := hp
+  obtain ⟨hp_symm, hp_mln⟩ := hp
+
+  /- Fix a monomial m in p. The sum of all the exponents in m equals the
+  number of non-zero exponents of m (the cardinality of the support of m's exponent vector).
+  -/
+  have hcard : ∀ m ∈ p.support,
+      (∑ i ∈ m.support, m i) = m.support.card :=
+      fun m hm => by
+      rw [Finset.card_eq_sum_ones m.support]
+      exact Finset.sum_congr rfl (by apply hbit hp_mln hm)
+
+  /- Choose an arbitrary coefficient in homogenuous component k of polynomial p. -/
+  let c : ℝ := if h : (homogeneousComponent k p).support.Nonempty then p.coeff h.choose else 0
+
+  /- Let's show every monomial in the kth homComp of p has the same coefficient c -/
+  have hc : ∀ m ∈ (homogeneousComponent k p).support, p.coeff m = c := by
     intro m hm
     unfold c
 
-    /- We discuss the two cases depending on whether S is empty or not -/
+    /- Let S denote the support of the kth homComp of polynomial p.
+    We discuss the two cases depending on whether S is empty or not. -/
     split
 
     /- Assume S is not empty -/
     case isTrue hS_nempty =>
-      apply hqcoeffs_all_eq m hm hS_nempty.choose hS_nempty.choose_spec
+      apply MvPolynomial.mlnSymm.homogeneousComponent_eq_coeffs hp m hm hS_nempty.choose hS_nempty.choose_spec
 
-    /- Assume S is empty; this is a contradiction since p has degree k -/
+    /- Assume S is empty; Since it is empty, the coefficients are all zero. -/
     case isFalse hS_empty => grind
 
   /- Finally, we show our choice of c works -/
   refine ⟨c, ?_⟩
 
-  -- The k degree homogeneous component of p (all monomials of p with degree k)
-  rw[homogeneousComponent_apply]
+  apply And.intro
+  ·
+    /- Let's show the expansions are equal -/
+    rw[homogeneousComponent_apply]
 
-  -- We can show the left
-  sorry
-/-
-  homogeneousComponent_C_mul
-  calc
-    _ = ∑ d ∈ {m ∈ p.support | m.degree = k.val}, c • (monomial d) (1 : ℝ) := by sorry
-    _ = c • ∑ d ∈ {m ∈ p.support | m.degree = k.val}, (monomial d) 1 := by simp only [MvPolynomial.smul_eq_C_mul, Finset.mul_sum, MvPolynomial.monomial_eq, Finsupp.prod_pow]
-    _ = c • esymm (Fin n) ℝ k.val := by rw[k_homogeneous_component_is_esymm p (by sorry) (by sorry) (k:= k)]
+    /- Subsitute in p.coeff d = c for every d. -/
+    have : ∑ d ∈ p.support with Finsupp.degree d = ↑k, (monomial d) (p.coeff d) = ∑ d ∈ p.support with Finsupp.degree d = ↑k, (monomial d) c := by
+      apply Finset.sum_congr rfl
+      intro x hx
+      congr
+      apply hc x
+      rw [support_homogeneousComponent (↑k) p]
+      exact hx
+
+    rw[this]
+
+    /-Rewrite goal as single sum over monomials. -/
+    rw [show ∑ d ∈ p.support with Finsupp.degree d = ↑k, (MvPolynomial.monomial d) c = c • ∑ d ∈ p.support with Finsupp.degree d = ↑k, (MvPolynomial.monomial d) (1 : ℝ) by simp only [Finset.smul_sum, MvPolynomial.smul_monomial, smul_eq_mul, mul_one]]
+    rw[homogeneousComponent.sum_singles, support_homogeneousComponent (↑k) p]
+
+  ·
+    /- Let's show the coeffient c is zero whenever the kth homComp has zero support -/
+    intro h_eq_ze
+    aesop
+
+
+/-a
 -/
-/-
-  calc
-    _ = ∑ d ∈ {m ∈ p.support | m.degree = k.val}, (monomial d) c := by exact Finset.sum_congr rfl fun d hd => by rw [hc d hd]
-    _ = c • ∑ d ∈ {m ∈ p.support | m.degree = k.val}, ∏ a, MvPolynomial.X a ^ d a := by simp only [MvPolynomial.smul_eq_C_mul, Finset.mul_sum, MvPolynomial.monomial_eq, Finsupp.prod_pow]
-    _ = c • esymm (Fin n) ℝ k.val := by rw[k_homogeneous_component_is_esymm p (by sorry) (by sorry) (k:= k)]
--/
-
-
 lemma MvPolynomial.mlnSymm.powersetCard_mem_supp
     {n : ℕ}
     {k : Fin (n + 1)}
@@ -388,9 +352,9 @@ n indices, τ ∈ Sₙ, we have v ∈ HomogeneousCompₖ (p) iff  R_τ (v) ∈ H
       We need to show any bit vector, with hamming weight k, is in the support of p
       for k = 0,1,…, n. Fix a bit vector hamming weight k, call it u. Perform the following:
               0. Assume u ∉ Supp (p) and w ∈ Supp (p), with |w| = k
-              1. τ (w) = u , then u ∉ Supp (p),
-              2. Thus w ∉ Supp (τ p)
-              3. Since P is symmetric, w ∉ Supp (p)
+              1. Since |w| = |u| = k, there is τ ∈ Sₙ, Rτ (w) = u
+              2. By (0) and (1), w ∉ Supp (p ∘ τ)
+              3. Since P is symmetric, and using (2), w ∉ Supp (p)
               4. By (0) and (3), this is absurd
       -/
 
@@ -401,7 +365,7 @@ n indices, τ ∈ Sₙ, we have v ∈ HomogeneousCompₖ (p) iff  R_τ (v) ∈ H
       set  v := ∑ x ∈ s, single x 1
 
       /- Unfold facts about w -/
-      have w_supp_hc : w ∈ ((homogeneousComponent k) p).support := by grind
+      have w_supp_hc : w ∈ (homogeneousComponent k p).support := by grind
       have w_supp_p : w ∈ p.support := by rw[support_homogeneousComponent] at w_supp_hc; aesop
       have w_deg_eq : w.degree = k := by rw[support_homogeneousComponent] at w_supp_hc; aesop
 
@@ -481,8 +445,11 @@ n indices, τ ∈ Sₙ, we have v ∈ HomogeneousCompₖ (p) iff  R_τ (v) ∈ H
       specialize hp_symm τ
       aesop
 
-
-
+/-
+have : (homogeneousComponent ↑k) (∑ x ∈ p.support, (MvPolynomial.monomial x) 1) =
+   ∑ d ∈ {m ∈ p.support | m.degree = k.val}, (monomial d) (1 : ℝ)  := by simp [map_sum,homogeneousComponent_apply, support_monomial,
+    Finset.sum_filter, coeff_monomial]
+-/
 
 /- The kth homogeneous component of polynomial p that is multilinear, symmetric
 and with bit value coefficients, is exactly equal to kth elementary symmetric polynomial. -/
@@ -495,10 +462,7 @@ theorem MvPolynomial.mlnSymm.khomogeneous_component_is_esymmk
     : homogeneousComponent k (∑ x ∈ p.support, monomial x 1) = esymm (Fin n) ℝ k := by
 
   /-Rewrite goal as single sum over monomials. -/
-  have : (homogeneousComponent ↑k) (∑ x ∈ p.support, (MvPolynomial.monomial x) 1) =
-   ∑ d ∈ {m ∈ p.support | m.degree = k.val}, (monomial d) (1 : ℝ)  := by simp [map_sum,homogeneousComponent_apply, support_monomial,
-    Finset.sum_filter, coeff_monomial]
-  rw[this]
+  rw[homogeneousComponent.sum_singles, support_homogeneousComponent (↑k) p]
   simp_rw[degree_eq_sum]
 
   /- Fix goal. -/
@@ -588,84 +552,12 @@ theorem MvPolynomial.mlnSymm.khomogeneous_component_is_esymmk
       /- Now assume αᵢ > 0 -/
       case isFalse hnze =>
         have hbit : ∀ m ∈ p.support, ∀ i ∈ m.support, m i = 1 := fun x hx => hbit hp_mln hx
-        simp_all only [symm_mln_vector_space, Submodule.mem_mk, AddSubmonoid.mem_mk,
-          AddSubsemigroup.mem_mk, mem_ofPred_eq, map_sum, mem_support_iff, ne_eq, not_false_eq_true,
-          Finsupp.mem_support_iff, one_ne_zero, pow_one]
+        aesop
+        -- simp_all only [symm_mln_vector_space, Submodule.mem_mk, AddSubmonoid.mem_mk,
+          -- AddSubsemigroup.mem_mk, mem_ofPred_eq, map_sum, mem_support_iff, ne_eq, not_false_eq_true,
+          -- Finsupp.mem_support_iff, one_ne_zero, pow_one]
 
 
     rw[←this]
     rw[MvPolynomial.prod_X_pow]
     aesop
-
-
-/-
-
-
-
-
-      ---
-
-      /- Assume the indicator vector of s is not in support of p. -/
-      by_contra h_contra
-      set  v := ∑ x ∈ s, single x 1
-
-
-      /- Since Since s is a subset of {0,…, n} and is of size n, and since v is a sum
-      of finitely supported functions with a one at the indices in s, Deg(v) = k. -/
-      have hv_deg : v.degree = k := by
-        unfold v
-        have s_card := (Finset.mem_powersetCard.mp hs).right
-        rw [map_sum Finsupp.degree (fun x ↦ single x 1) s]
-        aesop
-
-      /- No element in Support of p has degree equal to degree of v -/
-      have h_ne_mem :  ∀ d : Fin n →₀ ℕ, d ∈ p.support → d.degree ≠ v.degree := by
-        by_contra
-        push_neg at this
-        obtain ⟨d, hd⟩ := this
-
-        -- v has only ones
-        have : ∀ i ∈ v.support, v i = 1 := by
-          intro i hi;
-          unfold v at hi; unfold v;
-          rw [← indicator_eq_sum_single s fun x ↦ 1]
-          aesop
-          grind
-
-        -- Since they have equal degree, there exists some permutation that permutes d into v.
-        have h : ∃ τ, equivMapDomain τ d = v := (eq_deg_iff_perm_inv d v (hbit d hd.left) (this)).mp hd.right
-        obtain ⟨τ, hτ⟩ := h
-
-        have := ha τ
-
-        have names  : ∀ τ : Perm (Fin n), d ∈ (homogeneousComponent k p).support ↔ equivMapDomain τ d ∈ (homogeneousComponent k p).support := by sorry
-        have names  : ∀ τ : Perm (Fin n), d ∈ (homogeneousComponent k p).support → equivMapDomain τ d ∈ (homogeneousComponent k p).support := by sorry
-
-
-        have names  : ∀ σ : Perm (Fin n), equivMapDomain σ d ∈ p.support := by sorry
-
-        specialize names τ
-        rw[hτ] at names
-
-        absurd h_contra names
-
-
-
-        -- h_contra : p.coeff v = 0
-
-      /- By assumption, w ∈ Supp (p) and  has degree k-/
-      have w_supp_s : w ∈ p.support := by sorry
-      have w_deg_eq : w.degree = k := by sorry
-
-      /- Thus, deg(v) ≠ k, a contradiction -/
-      specialize h_ne_mem w w_supp_s
-      rw[w_deg_eq] at h_ne_mem
-
-      absurd h_ne_mem.symm hv_deg; simp
-
-
-
-
-      -- have ∑ x ∈ s, single x 1 ∈ p.support
-
--/
