@@ -13,36 +13,10 @@ import Mathlib.InformationTheory.Hamming
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Topology.Continuous
 
-
-import MyProject.multlinear_symmetric
+import MyProject.src.Symmetrization.minsky_papert_symmetrization
 import MyProject.AlternatingSignImpliesRoots
 
 noncomputable section
-
-/- Parity -/
-def parity {n : ℕ} (x : Fin n → ℝ) : ℝ :=
-  (((hammingNorm x) % 2 : ℕ) : ℝ)
-
-/- A multivariate polynomial is said to approximate parity if it differs by no more than 1/3
-on all bit strings.
--/
-structure mvapproximates_parity {n : ℕ}
-    (p : MvPolynomial (Fin n) ℝ) : Prop where
-  approx : ∀ x : Fin n → ℝ,
-    (∀ i, x i = 0 ∨ x i = 1) →
-    |MvPolynomial.eval x p - parity x| ≤ (1 / 3 : ℝ)
-
-variable (n : ℕ)
-
-/- A univariate polynomial is said to approximate parity if it differs by no more than 1/3
-on all bit strings.
--/
-structure uapproximates_parity {n : ℕ}
-    (q : Polynomial ℝ) : Prop where
-  approx : ∀ x : Fin n → ℝ,
-    (∀ i, x i = 0 ∨ x i = 1) →
-    |Polynomial.eval (∑ i, x i) q - parity x| ≤ (1 / 3 : ℝ)
-
 
 /- Let q be a polynomial that approximates parity. There exists a continous function that also -/
 theorem translate_q_to_continous_func_with_alternating_behavior

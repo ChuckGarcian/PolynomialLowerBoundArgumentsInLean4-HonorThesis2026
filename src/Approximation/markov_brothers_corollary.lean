@@ -1,15 +1,3 @@
-/-
-Description: This file proves the parity lower bound argument as given in Beals et al.
-Date: Fall 2026
-Code author: Chuck Garcia
-
-AI usage disclosure: AI usage was limited to Mathlib statement search via https://leansearch.net/,
-symbol renaming, occasional parsing/explaining Lean error logs (Lean's error handling
-is very unhelpful in its current state), and, finally, sporadic Google AI usage for various
-Lean 4 mechanics questions. All other areas, unless expressly indicated, were written
-by me.
--/
-
 import Mathlib.InformationTheory.Hamming
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Topology.Continuous
@@ -25,6 +13,18 @@ import Mathlib.Topology.Order.Compact
 import Mathlib.Data.Real.Sqrt
 import Std.Tactic.BVDecide
 
+/-
+Description: This file proves the parity lower bound argument as given in Beals et al.
+Date: Fall 2026
+Code author: Chuck Garcia
+
+AI usage disclosure: AI usage was limited to Mathlib statement search via https://leansearch.net/,
+symbol renaming, occasional parsing/explaining Lean error logs (Lean's error handling
+is very unhelpful in its current state), and, finally, sporadic Google AI usage for various
+Lean 4 mechanics questions. All other areas, unless expressly indicated, were written
+by me.
+-/
+
 open Classical
 
 noncomputable section
@@ -38,7 +38,7 @@ variable (x : ℝ)
 def m_sec (f : ℝ → ℝ) (i y : ℝ) := (f i - f y) / (i - y)
 
 /- Integers between 0 and n (inclusive) of type real. -/
-def ints_n (n : ℕ) : Set ℝ := fun (x : ℝ) => ∃ k : ℕ, k ≤ n ∧ x = (k : ℝ)
+def ints_n (n : ℕ) : Set ℝ := { x :ℝ | ∃ k : ℕ, k ≤ n ∧ x = (k : ℝ)}
 
 /- A function, f, real valued function is said to be bounded if to each integer
 between 0 and n, f maps into the interval [0,1]. -/
@@ -464,20 +464,16 @@ theorem bounded_function_has_bounded_range
 /- ******** Primary Theorem of this file. ******** -/
 
 /- Corollary of Markov's inequality -/
-theorem markov_inequality_cor
+theorem markov_inequality_cor {n : ℕ}
   /- Givens -/
-  (p : Polynomial ℝ)
-  (n : ℕ)
-  (c_arg : ℝ)
-  (hn_ge_one : 1 ≤ (n : ℝ))
+  {p : Polynomial ℝ}
+  {c_arg : ℝ}
 
   /- Assumptions -/
+  /- The maximum derivative magnitude of f in the interval [0,n]. -/
   (hp_bounded : bounded p.eval n)
-  (hp_max_val : IsMaxOn p.derivative.eval (Set.Icc 0 n) c_arg)
-
-  /- The maximum derivative magnitude of f -/
-  (hc_arg : c_arg ∈ Set.Icc 0 (n : ℝ))
-  (hc : IsMaxOn (fun x => |p.derivative.eval x|) (Set.Icc 0 (n : ℝ)) c_arg)
+  (hc_arg : c_arg ∈ Set.Icc 0 n (α := ℝ)) /- The preimage of the maximum of p's derivative. -/
+  (hc_is_max : IsMaxOn (fun x => |p.derivative.eval x|) (Set.Icc 0 (n : ℝ)) c_arg)
 
   /- Conclusion -/
   : p.natDegree ≥ √((n * (|p.derivative.eval c_arg|)) / (1 + (|p.derivative.eval c_arg|))) := by
@@ -499,7 +495,7 @@ theorem markov_inequality_cor
           (hfc          := p.continuous)
           (hfd          := p.differentiable)
           (h_f_prime    := (by ext x; exact (Polynomial.deriv p).symm))
-          (h_max_fprime := hc)
+          (h_max_fprime := hc_is_max)
           (by rfl) -- c/2 ≥ c/2
 
   /- By Markov brothers' inequality, deg(f) ≥ √(f′(x)/m_sec) for any x ∈ [0, n]. -/
