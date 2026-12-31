@@ -472,17 +472,16 @@ structure symmetric_uni {n : ℕ}
 whose degree is no more than that of p.
 -/
 theorem mlsym_exists_univariate
-  (n : ℕ)
-  (P : MvPolynomial (Fin n) ℝ)
-  (hsym : MvPolynomial.IsSymmetric P)
-  (hml : P ∈ MvPolynomial.restrictDegree (Fin n) ℝ 1) :
-  ∃ Q : Polynomial ℝ, symmetric_uni P Q := by
+  {n : ℕ}
+  {P : MvPolynomial (Fin n) ℝ}
+  (hp : symm_mln_vector_space n)
+  : ∃ Q : Polynomial ℝ, symmetric_uni P Q := by
 
   /-(1) Since p is ML and Sym, it can be expanded in terms of elementary symmetric polynomials.
   In particular, there are {a₁, …, aₙ} such that p = ∑ aₖ eₖ where eₖ is the kth
   symmetric polynomial -/
-  obtain ⟨a, hp_as_esym⟩ := symm_mln_submodule.mlSym_sum_expansion (n := n) P ⟨hsym, hml⟩
-  
+  obtain ⟨a, hp_as_esym⟩ := symm_mln_submodule.mlSym_sum_expansion hp
+
 
 
   /-(2) Existential witness and witness proof that each symmetric polynomial eₖ in n

@@ -1,5 +1,5 @@
 /-
-Description: This file proves the parity lower bound argument as given in Beals et al.
+Description: This file proves the Promise-OR lower bound argument.
 Date: Fall 2026
 Code author: Chuck Garcia
 
@@ -13,8 +13,8 @@ by me.
 import Mathlib.InformationTheory.Hamming
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Topology.Continuous
-import MyProject.symmetrization
-import MyProject.AlternatingSignImpliesRoots
+import MyProject.minsky_papert_symmetrization
+import MyProject.markov_brothers_final
 
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Data.Real.Basic
@@ -38,8 +38,8 @@ noncomputable def promise {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   else
     -1
 
-/- A multivariate polynomial is said to approximate parity if it differs by no more than 1/3
-on all bit strings.
+/- A multivariate polynomial is said to exactly compute Promise-OR if it agrees
+with Promise-OR on all bit strings in its domain.
 -/
 structure mvexact_promise_or {n : ℕ}
     (p : MvPolynomial (Fin n) ℝ) : Prop where
@@ -48,14 +48,15 @@ structure mvexact_promise_or {n : ℕ}
   exact : ∀ x : Fin n → ℝ,
     (∀ i, (x i = 0 ∨ x i = 1)) ∧ (hammingNorm x = 0 ∨ hammingNorm x = 1) →
     MvPolynomial.eval x p = promise x
-  -- p is always a bounded polynomial
+  -- p is always bounded on Boolean inputs
   bounded : ∀ x : Fin n → ℝ,
+    (∀ i, x i = 0 ∨ x i = 1) →
     MvPolynomial.eval x p ≤ 1 ∧ 0 ≤ MvPolynomial.eval x p
 
 variable (n : ℕ)
 
-/- A multivariate polynomial is said to approximate parity if it differs by no more than 1/3
-on all bit strings.
+/- A multivariate polynomial is said to approximate Promise-OR if it differs by no more than 1/3
+on all bit strings in its domain.
 -/
 structure mvapproximates_promise_or {n : ℕ}
     (p : MvPolynomial (Fin n) ℝ) : Prop where
@@ -64,12 +65,13 @@ structure mvapproximates_promise_or {n : ℕ}
   approx : ∀ x : Fin n → ℝ,
     (∀ i, (x i = 0 ∨ x i = 1)) ∧ (hammingNorm x = 0 ∨ hammingNorm x = 1) →
     |MvPolynomial.eval x p - promise x| ≤ (1 / 3 : ℝ)
-  -- p is always a bounded polynomial
+  -- p is always bounded on Boolean inputs
   bounded : ∀ x : Fin n → ℝ,
+    (∀ i, x i = 0 ∨ x i = 1) →
     MvPolynomial.eval x p ≤ 1 ∧ 0 ≤ MvPolynomial.eval x p
 
-/- A univariate polynomial is said to approximate parity if it differs by no more than 1/3
-on all bit strings.
+/- A univariate polynomial is said to approximate Promise-OR if it differs by no more than 1/3
+on all bit strings in its domain.
 -/
 structure uapproximates_promise_or {n : ℕ}
     (q : Polynomial ℝ) : Prop where
@@ -78,7 +80,7 @@ structure uapproximates_promise_or {n : ℕ}
   approx : ∀ x : Fin n → ℝ,
     (∀ i, (x i = 0 ∨ x i = 1)) ∧ (hammingNorm x = 0 ∨ hammingNorm x = 1) →
     |Polynomial.eval (∑ i, x i) q - promise x| ≤ (1 / 3 : ℝ)
-  -- q is always a bounded polynomial
+  -- q is always bounded on Boolean inputs
   bounded : ∀ x : Fin n → ℝ,
     (∀ i, (x i = 0 ∨ x i = 1)) → 0 ≤ Polynomial.eval (∑ i, x i) q ∧ Polynomial.eval (∑ i, x i) q ≤ 1
 
@@ -90,29 +92,8 @@ variable (hab : (0:ℝ) < (1:ℝ))
 
 def bounded (f : ℝ → ℝ) (n : ℕ) := ∀ x ∈ Set.Icc (0 : ℕ) n, f (x : ℝ) ∈ Set.Icc 0 1
 
-/- Corollary of Markov's inequality -/
-axiom markov_inequality_cor
-  /- Given -/
-  {c : ℝ}
-  (p : Polynomial ℝ)
-  (n : ℕ)
-  (max_val : c ∈ Set.Icc (α := ℝ) 0 n)
 
-  /- Assumptions -/
-  (hp_bounded : ∀ x : Fin n → ℝ, (∀ i, (x i = 0 ∨ x i = 1)) → 0 ≤ Polynomial.eval (∑ i, x i) q ∧ Polynomial.eval (∑ i, x i) q ≤ 1)
-  (hp_max_val : IsMaxOn p.derivative.eval (Set.Icc 0 n) c)
-
-  /- Conclusion -/
-  : p.natDegree ≥ √((n*(q.derivative.eval c))/(1 + (q.derivative.eval c))) := by sorry
-
-  -- have : (∀ α ∈ Set.Icc 0 (n : ℝ), f α ∈ Set.Icc (-β) (β + 1))
-  /- By Lemma 1, we have f(a) ∈ [−f′(c)/2, 1 + f′(c)/2] for a ∈ [0,n]. -/
-
-  /- By Markov brothers' inequality, deg(f) ≥ √(f(x)′/m_sec) for any x ∈ [0, n]. -/
-
-  /- Therefore, put m_sec = (1 + f′(c))/n, and thus deg(f) ≥ √(n·f′(c)/(1 + f′(c))). This completes the proof. ■ -/
-
-/- If P is a polynomial such that P approximates Promise Or, then P has degree at
+/- If P is a polynomial such that P approximates Promise-OR, then P has degree at
 least √n/2. -/
 theorem main_promise_or_lower_bound
   /- Given -/
@@ -121,9 +102,8 @@ theorem main_promise_or_lower_bound
 
   /- Assumptions -/
   (hn : 1 ≤ n)
-  (hsym : MvPolynomial.IsSymmetric P)
-  (hml : P ∈ MvPolynomial.restrictDegree (Fin n) ℝ 1)
-  (hp : mvapproximates_promise_or P) :
+  (hp : symm_mln_vector_space n)
+  (hp_approx : mvapproximates_promise_or P) :
 
   /- Conclusion -/
   √n/2 ≤ P.totalDegree := by
@@ -132,45 +112,50 @@ theorem main_promise_or_lower_bound
   lemma, we obtain q ∈ ℝ[X] such that q agrees with P on Boolean inputs and such that
   deg(q) ≤ deg(P).
   -/
-  obtain ⟨q, hq_eq_p, hq_deg_leq_p⟩ := mlsym_exists_univariate n P hsym hml
+  obtain ⟨q, hq_eq_p, hq_deg_leq_p⟩ := mlsym_exists_univariate n P hp
 
   /-
   Since q is a univariate polynomial that agrees with P on all bit strings, we get
-  that q also approximates promise or.
+  that q also approximates Promise-OR.
   -/
   have hqapprox : uapproximates_promise_or (n := n) q := by
     constructor
     · intro x hx
       rw [hq_eq_p x hx.left]
-      exact hp.approx x hx
+      exact hp_approx.approx x hx
     · intro x hx
       rw [hq_eq_p x hx]
-      have hb := hp.bounded x
+      have hb := hp_approx.bounded x hx
       exact ⟨hb.right, hb.left⟩
 
   /- dq/dx (x) obtains a maximum on the interval [0, n]; call it c. -/
   have h_is_nonempty : (Set.Icc 0 (n:ℝ)).Nonempty := by refine ⟨0, le_refl 0, ?_⟩; positivity
-  obtain ⟨c, hc_in_set, hc_is_max⟩ := IsCompact.exists_isMaxOn (α := ℝ)
-                                                               (β := ℝ)
-                                                               (s := Set.Icc 0 (n:ℝ))
-                                                               (hs := isCompact_Icc)
+  obtain ⟨c, hc_in_set, hc_is_max⟩ := IsCompact.exists_isMaxOn (α    := ℝ)
+                                                               (β    := ℝ)
+                                                               (s    := Set.Icc 0 (n:ℝ))
+                                                               (hs   := isCompact_Icc)
                                                                (ne_s := h_is_nonempty)
-                                                               (f := q.derivative.eval)
-                                                               (hf := q.derivative.continuousOn)
+                                                               (f    := q.derivative.eval)
+                                                               (hf   := q.derivative.continuousOn)
 
   /- Therefore, by the Markov brothers' inequality, the q degree is bounded below
   by this maximum c. -/
   have q_deg_lower_bound_mkv : q.natDegree ≥ √(n * (q.derivative.eval c) / (1 + (q.derivative.eval c))) :=
-                          markov_inequality_cor (c := c)
-                                                (p := q)
-                                                (n := n)
-                                                (max_val := hc_in_set)
-                                                (hp_bounded := hqapprox.bounded)
-                                                (hp_max_val := hc_is_max)
+            markov_inequality_cor (p := q)
+                                  (n := n)
+                                  (c_arg      := c)
+                                  (hn_ge_one  := by exact_mod_cast hn)
+                                  (hp_bounded := by sorry)
+                                  (hp_max_val := hc_is_max)
+                                  (hc_arg := hc_in_set)
+                                  (hc     := by sorry)
+-- (f := fun x => |q.derivative.eval x|)
+-- (hf := q.derivative.continuousOn.abs)
+
   have hab : 0 < (1 : ℝ) := by norm_num
 
-  /- Moreover, a lower bound on c is given by the mean value theorem. In particular,
-  let's prove c ≥ 1/3. -/
+  /- Moreover, a lower bound on q.derivative.eval c is given by the mean value theorem.
+  In particular, let's prove q.derivative.eval c ≥ 1/3. -/
   have hc_lower_bound : q.derivative.eval c ≥ 1/3 := by
 
     /- By the mean value theorem, there is α ∈ ℝ such that 0 < α < 1 and α satisfies f′(α) = f(1) - f(0). -/
@@ -204,7 +189,7 @@ theorem main_promise_or_lower_bound
         exact t4.right
         exact t2
 
-      have hq_lower : Polynomial.eval 1 q ≥ 2/3 := by sorry
+      have hq_lower : Polynomial.eval 1 q ≥ 2/3 := by aesop
 
       simp only [sub_zero, div_one] at hα
 
@@ -214,10 +199,10 @@ theorem main_promise_or_lower_bound
       rw [h2]
       exact RCLike.ofReal_le_ofReal.mp hq_bound
 
-    /- Expand the definition of maximum of the derivative on interval [0,n]-/
+    /- Expand the definition of maximum of the derivative on interval [0,n] -/
     rw [isMaxOn_iff] at hc_is_max
 
-    /- Since α ∈ (0, 1), we get  that  α ∈ [0,n]-/
+    /- Since α ∈ (0, 1), we get that α ∈ [0,n] -/
     have t2 : α ∈ Set.Ioo 0 1 → α ∈ Set.Icc 0 (n : ℝ) := by
       intro hα
       have hn_real : (1 : ℝ) ≤ (n : ℝ) := by
@@ -228,7 +213,7 @@ theorem main_promise_or_lower_bound
       exact le_trans (le_of_lt hα.right) hn_real
 
 
-    /-Since α in interval [0,n] then the derivative must be bigger: f′(α) ≤ f′(c) -/
+    /- Since α is in interval [0,n], then the derivative must be bigger: f′(α) ≤ f′(c) -/
     have t3 := hc_is_max α (t2 hα.left)
     rw [← Polynomial.deriv q] at t3
     nth_rw 1 [ge_iff_le]
