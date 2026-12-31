@@ -45,8 +45,8 @@ import Mathlib.Algebra.Notation.Indicator
 import Mathlib.Data.Finsupp.Defs
 import Mathlib.Data.Finsupp.Fintype
 
-import MyProject.symm_mln_submodule_basis
-import MyProject.symm_mln_submodule_defs
+import MyProject.src.Symmetrization.symm_mln_submodule_basis
+import MyProject.src.Symmetrization.symm_mln_submodule_defs
 
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
@@ -474,7 +474,7 @@ whose degree is no more than that of p.
 theorem mlsym_exists_univariate
   {n : ℕ}
   {P : MvPolynomial (Fin n) ℝ}
-  (hp : symm_mln_vector_space n)
+  (hp : P ∈ symm_mln_vector_space n)
   : ∃ Q : Polynomial ℝ, symmetric_uni P Q := by
 
   /-(1) Since p is ML and Sym, it can be expanded in terms of elementary symmetric polynomials.

@@ -1,6 +1,6 @@
 ## Source Directory Contents
 
-### 1. Query complexity lower bound proofs
+### 1. Quantum Query complexity lower bound proofs
 
 1. **`theorem_promiseOr.lean`**: Promise OR has a lower bound quantum query complexity of $\frac{\sqrt{n}}{2}$
 2. **`theorem_parity.lean`**

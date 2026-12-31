@@ -3,7 +3,7 @@ import Mathlib.Logic.Equiv.Fintype
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 
-import MyProject.symm_mln_submodule_defs
+import MyProject.src.Symmetrization.symm_mln_submodule_defs
 
 /-
 Description: This file [finish]

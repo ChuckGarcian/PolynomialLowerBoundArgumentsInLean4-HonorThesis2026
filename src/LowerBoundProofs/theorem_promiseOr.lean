@@ -1,3 +1,22 @@
+import Mathlib.InformationTheory.Hamming
+import Mathlib.RingTheory.MvPolynomial.Basic
+
+import Mathlib.Topology.Continuous
+import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Topology.Order.Compact
+
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Data.Real.Basic
+
+import Mathlib.Order.Basic
+import Mathlib.Order.Filter.Extr
+
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+
+import MyProject.src.Symmetrization.minsky_papert_symmetrization
+import MyProject.src.Approximation.markov_brothers_corollary
+
 /-
 Description: This file proves the Promise-OR lower bound argument.
 Date: Fall 2026
@@ -9,23 +28,6 @@ is very unhelpful in its current state), and, finally, sporadic Google AI usage 
 Lean 4 mechanics questions. All other areas, unless otherwise indicated, were written
 by me.
 -/
-
-import Mathlib.InformationTheory.Hamming
-import Mathlib.RingTheory.MvPolynomial.Basic
-import Mathlib.Topology.Continuous
-import MyProject.minsky_papert_symmetrization
-import MyProject.markov_brothers_final
-
-import Mathlib.Topology.Algebra.Polynomial
-import Mathlib.Data.Real.Basic
-import Mathlib.Order.Basic
-
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Order.Filter.Extr
-import Mathlib.Topology.Order.Compact
-import Mathlib.Data.Real.Sqrt
-
 
 
 noncomputable section
@@ -43,12 +45,11 @@ with Promise-OR on all bit strings in its domain.
 -/
 structure mvexact_promise_or {n : ℕ}
     (p : MvPolynomial (Fin n) ℝ) : Prop where
-  -- If x is a bit string and x ∈ dom (f), then
-  -- TODO: Rewrite the or statement for an abstraction of dom (f)
+  /- If x is a bit string and x ∈ dom (f), then-/
   exact : ∀ x : Fin n → ℝ,
     (∀ i, (x i = 0 ∨ x i = 1)) ∧ (hammingNorm x = 0 ∨ hammingNorm x = 1) →
     MvPolynomial.eval x p = promise x
-  -- p is always bounded on Boolean inputs
+  /- p is always bounded on Boolean inputs -/
   bounded : ∀ x : Fin n → ℝ,
     (∀ i, x i = 0 ∨ x i = 1) →
     MvPolynomial.eval x p ≤ 1 ∧ 0 ≤ MvPolynomial.eval x p
@@ -90,7 +91,7 @@ variable (hab : (0:ℝ) < (1:ℝ))
 #check Polynomial.continuous
 
 
-def bounded (f : ℝ → ℝ) (n : ℕ) := ∀ x ∈ Set.Icc (0 : ℕ) n, f (x : ℝ) ∈ Set.Icc 0 1
+-- def bounded (f : ℝ → ℝ) (n : ℕ) := ∀ x ∈ Set.Icc (0 : ℕ) n, f (x : ℝ) ∈ Set.Icc 0 1
 
 
 /- If P is a polynomial such that P approximates Promise-OR, then P has degree at
@@ -102,7 +103,7 @@ theorem main_promise_or_lower_bound
 
   /- Assumptions -/
   (hn : 1 ≤ n)
-  (hp : symm_mln_vector_space n)
+  (hp : P ∈ symm_mln_vector_space n)
   (hp_approx : mvapproximates_promise_or P) :
 
   /- Conclusion -/

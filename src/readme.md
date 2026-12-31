@@ -1,4 +1,4 @@
-## Directory Contents
+## Source Directory Contents
 
 
 ### 1. Query complexity lower bound proofs
@@ -13,7 +13,7 @@
 3. **`symm_mln_submodule_basis.lean`**: The elementary symmetric polynomials are a basis for the vector space of multilinear symmetric polynomials.
 4. **`minsky_papert_symmetrization.lean`**: Minsky-Papert symmetrization (symmetric-multilinear-univariate correspondence). A symmetric multilinear polynomial has a well-defined corresponding univariate polynomial.
 
-## 3. Approximation theory
+### 3. Approximation theory
 
 1. **`markov_brothers_corollary.lean`**: Assuming the Markov brothers' inequality as an axiom, this file proves a more general corollary of the Markov brothers' inequality that says if a polynomial is bounded in a box when evaluated on integer inputs, then the degree is lower bounded in terms of the magnitude of its derivative.
 2. **`alternating_sign_implies_roots.lean`**: A polynomial whose sign alternates has a lower bound on the number of roots.

@@ -1,5 +1,5 @@
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import MyProject.homogeneous_component_helper_lemmas
+import MyProject.src.Symmetrization.homogeneous_component_helper_lemmas
 
 open Nat hiding log
 open Finset
