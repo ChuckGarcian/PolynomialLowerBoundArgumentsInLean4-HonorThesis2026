@@ -2,6 +2,7 @@ import Mathlib.Data.Real.Basic
 
 import Mathlib.Data.Finset.Sum
 import Mathlib.Data.Finset.Filter
+import Mathlib.Data.Fintype.Card
 
 import Mathlib.Data.Finsupp.Multiset
 import Mathlib.Data.Finsupp.Defs
@@ -19,7 +20,7 @@ import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 import MyProject.homogeneous_component_helper_lemmas
-import MyProject.symm_mln_vectorspace_defs
+import MyProject.symm_mln_submodule_defs
 
 open Nat hiding log
 open Finset
@@ -67,7 +68,7 @@ theorem powerset_eq_union_powersetCard -- This was a really bad idea; it made sh
 
 @[simp] -- Elementary symmetric polynomials are a basis for multivariate polynomials.
 -- Elementary symmetric polynomials are independent in ℝ[x₁, …, xₙ].
-lemma esymm_indep (n : ℕ) : LinearIndependent ℝ (fun k : Fin (n + 1) => esymm (Fin n) ℝ k) := by
+lemma symm_mln_submodule.esymm_indep (n : ℕ) : LinearIndependent ℝ (fun k : Fin (n + 1) => esymm (Fin n) ℝ k) := by
 
       /- A set of vectors is said to be independent provided that the zero vector can only be made with zero coefficients. -/
       rw [Fintype.linearIndependent_iff]
@@ -125,13 +126,13 @@ lemma esymm_indep (n : ℕ) : LinearIndependent ℝ (fun k : Fin (n + 1) => esym
       exact this
 
 
-lemma b_indep : LinearIndependent ℝ (esymm_basis' (n := n)) :=
+lemma symm_mln_submodule.b_indep : LinearIndependent ℝ (esymm_basis' (n := n)) :=
   LinearIndependent.of_comp
     (symm_mln_vector_space n).subtype (esymm_indep n)
 
 -- Same as above, but using the special character '⊤', defined by Submodule,
 -- that represents the top module (in this case, symm_mln_vs n).
-lemma b_indep' : LinearIndependent ℝ (esymm_basis' (n := n)) := by
+lemma symm_mln_submodule.b_indep' : LinearIndependent ℝ (esymm_basis' (n := n)) := by
   apply LinearIndependent.of_comp (symm_mln_vector_space n).subtype
   change LinearIndependent ℝ (fun k : Fin (n + 1) => esymm (Fin n) ℝ k)
   rw [Fintype.linearIndependent_iff]
@@ -147,10 +148,62 @@ lemma b_indep' : LinearIndependent ℝ (esymm_basis' (n := n)) := by
     hs, Fin.val_eq_val, mul_ite] using
     congrArg (MvPolynomial.lcoeff ℝ s.val.toFinsupp) h
 
+@[simp]
+lemma MvPolynomial.mlnSymm.exists_esymm_expansion
+    {n : ℕ}
+    {p : MvPolynomial (Fin n) ℝ}
+    (hp : p ∈ symm_mln_vector_space n) :
+    ∃ c : Fin (n + 1) → ℝ,
+      (∑ i, c i • esymm (Fin n) ℝ ↑i) = p ∧
+      ∀ (k : Fin (n + 1)),
+        (homogeneousComponent ↑k) p =
+          c k • (homogeneousComponent ↑k) (∑ x ∈ p.support, (MvPolynomial.monomial x) 1) ∧
+        ((homogeneousComponent ↑k) p = 0 → c k = 0) := by
+
+    /- We need to show there exists n total coefficients, {c₀, c₁, …, cₙ}, such that the polynomial p
+    can be written as a sum over the n elementary symmetric polynomials, {e₀, e₁, …, eₙ},
+    with exactly these weights. -/
+
+    /- Polynomial p can be expanded into a sum of n total
+    distinct homogeneous components. -/
+    rw [symm_mln_submodule.homogeneousComponent.mln_n_components hp.hmln]
+
+    /- Since p multilinear and symmetric, all monomials in the kth homogeneous
+    component of p have the same the real valued coefficent, cₖ. -/
+    choose c hc using MvPolynomial.mlnSymm.homogeneousComponent_eq_C_mul p hp
+
+    /- Take exactly these c's. Let's show our choice of c's work. -/
+    refine ⟨c, ?_⟩
+
+    apply And.intro
+    ·
+      /- Consider the kth summand in both sums. -/
+      apply Finset.sum_congr rfl
+
+      intro k hk
+      obtain ⟨hcomponent_eq, hcoeff_eq_zero⟩ := hc k
+
+      /- Condition depending on wether the kth coefficient cₖ is zero or not. -/
+      by_cases h : homogeneousComponent k p = 0
+
+      /- Assume c = 0 -/
+      · rw[h, hcoeff_eq_zero h, zero_smul ℝ (esymm (Fin n) ℝ ↑k)]
+
+      /- Assume c ≠  0 -/
+      ·
+        /- From earlier, every monomial in homComp k of p has the same coefficient
+        and therefore can be factored out. Then by lemma, what remains on the
+        right handside is exactly equal to the kth elementary symmetric polynomial.
+        -/
+        rw[hcomponent_eq, MvPolynomial.mlnSymm.khomogeneous_component_is_esymmk hp h]
+    ·
+      rw [symm_mln_submodule.homogeneousComponent.mln_n_components hp.hmln] at hc
+      exact hc
+
 
 
 @[simp] -- The two sets are equal.
-lemma esymm_span_eq (n : ℕ) :
+lemma symm_mln_submodule.esymm_span_eq (n : ℕ) :
     Submodule.span ℝ
       (Set.range (fun k : Fin (n + 1) => esymm (Fin n) ℝ k)) =
     symm_mln_vector_space n := by
@@ -162,51 +215,17 @@ lemma esymm_span_eq (n : ℕ) :
     /- Assume p is multlinear and symmetric -/
     intro p hp
     rw [Submodule.mem_span_range_iff_exists_fun]
-
-    /- Since it is multilinear and symmetric, every homogenius component k has
-    the same coefficents. -/
-    choose c hc using MvPolynomial.mlnSymm.homogeneousComponent_eq_C_mul_esymm p hp
-    refine ⟨c, ?_⟩
-
-    have : p = ∑ k : Fin (n + 1), homogeneousComponent k p := by
-      conv => lhs; rw[← sum_homogeneousComponent p]
-      rw [sum_range fun i ↦ (homogeneousComponent i) p]
-
-      sorry
-
--- #check
-      -- apply sum_homogeneousComponent
-    rw [this]
-
-    -- Since both sums have summands that are equal when indexed at the same value, we get the claim
-    apply Finset.sum_congr rfl
-    intro k hk
-
-    -- Obtain the c values
-    obtain ⟨hcomponent_eq, hcoeff_eq_zero⟩ := hc k
-
-    -- Condition dependening on wether kth coefficient cₖ is zero or not
-    by_cases h : homogeneousComponent k p = 0
-
-    /- Assume c = 0 -/
-    ·
-      rw[h]
-      have := hcoeff_eq_zero h
-      rw[this]
-      simp
-    ·
-      rw[hcomponent_eq, MvPolynomial.mlnSymm.khomogeneous_component_is_esymmk hp h]
+    have := MvPolynomial.mlnSymm.exists_esymm_expansion hp
+    refine ⟨this.choose, this.choose_spec.left⟩
 
 
-/- See MvPolynomial.IsHomogeneous.totalDegree and MvPolynomial.IsHomogeneous.totalDegreeLe
-that might help conclude about degree
 
--/
-
-@[simp]
 -- This lemma was generated by ChatGPT, 6.3 Astra, one of the few places ChatGPT was used in the codebase.
-lemma mem_span_esymm_basis_iff {n : ℕ} (x : symm_mln_vector_space n) :
-    x ∈ Submodule.span ℝ (Set.range esymm_basis') ↔
+@[simp]
+lemma symm_mln_submodule.mem_span_esymm_basis_iff
+  {n : ℕ}
+  (x : symm_mln_vector_space n)
+  : x ∈ Submodule.span ℝ (Set.range esymm_basis') ↔
     (x : MvPolynomial (Fin n) ℝ) ∈ Submodule.span ℝ
       (Set.range fun k : Fin (n + 1) ↦ esymm (Fin n) ℝ k) := by
   rw [← Submodule.apply_mem_span_image_iff_mem_span
@@ -216,7 +235,7 @@ lemma mem_span_esymm_basis_iff {n : ℕ} (x : symm_mln_vector_space n) :
 
 @[simp]
 -- Every symm_mln_vector is in the span of the basis.
-lemma b_spans' :
+lemma symm_mln_submodule.b_spans' :
     ⊤ ≤ Submodule.span ℝ (Set.range (esymm_basis' (n := n))) := by
       have := esymm_span_eq n
       rw [Submodule.ext_iff] at this
@@ -226,39 +245,39 @@ lemma b_spans' :
       exact (mem_span_esymm_basis_iff x).mpr this
 
 @[simp]
-def symm_mln_basis : Basis (Fin (n + 1)) ℝ (symm_mln_vector_space n) :=
+def symm_mln_submodule.symm_mln_basis : Basis (Fin (n + 1)) ℝ (symm_mln_vector_space n) :=
   Basis.mk (v := esymm_basis' (n := n)) b_indep b_spans'
 
-@[simp] -- ChatGPT
-lemma coe_esymm_basis' {n : ℕ} (k : Fin (n + 1)) :
+@[simp]
+lemma symm_mln_submodule.coe_esymm_basis' {n : ℕ} (k : Fin (n + 1)) :
     (esymm_basis' k : MvPolynomial (Fin n) ℝ) =
       esymm (Fin n) ℝ k := rfl
 
 
-@[simp] -- ChatGPT
-lemma coe_symm_mln_basis {n : ℕ} (k : Fin (n + 1)) :
+@[simp]
+lemma symm_mln_submodule.coe_symm_mln_basis {n : ℕ} (k : Fin (n + 1)) :
     (symm_mln_basis k : MvPolynomial (Fin n) ℝ) =
       esymm (Fin n) ℝ k := by
   rw [symm_mln_basis, Basis.mk_apply]
   rfl
 
-lemma symm_mln_basis_eq (k : Fin (n + 1)) :
+lemma symm_mln_submodule.symm_mln_basis_eq (k : Fin (n + 1)) :
     symm_mln_basis k = ⟨esymm (Fin n) ℝ k, esymm_mem n k⟩ :=
   Basis.mk_apply b_indep b_spans' k
 
 @[simp]
-lemma symm_mln_basis_apply (k : Fin (n + 1)) :
+lemma symm_mln_submodule.symm_mln_basis_apply (k : Fin (n + 1)) :
     (symm_mln_basis k : MvPolynomial (Fin n) ℝ) = esymm (Fin n) ℝ k :=
-  congrArg Subtype.val (symm_mln_basis_eq p)
+  congrArg Subtype.val (symm_mln_basis_eq k)
 
-theorem expand_symm_mln_vector_space
+theorem symm_mln_submodule.expand_symm_mln_vector_space
     (n : ℕ)
     (p : symm_mln_vector_space n) :
     ((symm_mln_basis.repr p).sum fun k c => c • esymm_basis' k) = p := by
   simpa only [Finsupp.linearCombination_apply, symm_mln_basis, Basis.mk_apply] using
     symm_mln_basis.linearCombination_repr p
 
-theorem expand_basisEsymm
+theorem symm_mln_submodule.expand_basisEsymm
     (n : ℕ)
     (p : MvPolynomial (Fin n) ℝ)
     (hp : p ∈ symm_mln_vector_space n) :
@@ -270,5 +289,104 @@ theorem expand_basisEsymm
   push_cast at h
   simp only [symm_mln_basis_apply] at h
   simpa [Finsupp.sum] using h
+
+#check (symm_mln_submodule.symm_mln_basis (n:= n)).repr.toFun
+
+variable {M : Type*} [Zero M] {m n : ℕ} (h : m < n)
+
+
+/-
+theorem symm_mln_submodule.mlSym_sum_expansion {n : ℕ}
+  (p : MvPolynomial (Fin n) ℝ)
+  (hp : p ∈ symm_mln_vector_space (n := n)) :
+  ∃ a : Fin (p.totalDegree+1) →₀ℝ,
+    p = ∑ k : Fin (p.totalDegree + 1),
+      MvPolynomial.C (a k) * MvPolynomial.esymm (Fin n) ℝ k
+-/
+
+
+theorem symm_mln_submodule.mlSym_sum_expansion {n : ℕ}
+  (p : MvPolynomial (Fin n) ℝ)
+  (hp : p ∈ symm_mln_vector_space (n := n)) :
+  ∃ a : Fin (p.totalDegree+1) →₀ ℝ,
+    p = ∑ k : Fin (p.totalDegree + 1),
+      MvPolynomial.C (a k) * MvPolynomial.esymm (Fin n) ℝ k := by
+
+
+      /- Since {esymmₖ}ₖ form a  basis for multilinear and symmetric polynomials,
+      we get coefficients cₖ such that p can be expanded. -/
+      simp_rw[MvPolynomial.C_mul']
+
+      /- Since p multilinear and symmetric, all monomials in the kth homogeneous
+      component of p have the same the real valued coefficent, cₖ. -/
+      have := MvPolynomial.mlnSymm.exists_esymm_expansion hp
+      obtain ⟨w, h1, h2⟩ := MvPolynomial.mlnSymm.exists_esymm_expansion hp
+      let coeffs_nsupp := (Finsupp.equivFunOnFinite.symm w)
+
+      /-
+      1. 'coeffs_n' is a function with domain fin (n + 1).
+      2. The target asks for a function with domain fin (p.deg + 1)
+      3. But p.deg + 1 < n + 1
+          Thus we need projection map to degree of p
+      -/
+      have hleq : p.totalDegree + 1 ≤ n + 1 := by grind [symm_mln_submodule.max_degree_leq_n hp.hmln]
+
+
+
+      let fn_to_p  : Fin (p.totalDegree + 1) →₀ ℝ := coeffs_nsupp.comapDomain  (Fin.castLEEmb hleq) (by simp)
+
+
+      /- Take exactly these c's. Let's show our choice of c's work. -/
+      refine ⟨fn_to_p, ?_⟩
+      conv => lhs; rw[symm_mln_submodule.homogeneousComponent.mln_n_components hp.hmln]
+      rw [sum_fin_eq_sum_range fun i ↦ (homogeneousComponent ↑i) p]
+
+      have : (∑ i ∈ Finset.range (n + 1), if h : i < n + 1 then (homogeneousComponent i) p else 0) = (∑ i ∈ Finset.range (p.totalDegree + 1), if h : i < (p.totalDegree + 1) then (homogeneousComponent i) p else 0) :=  by
+            simp only [dite_eq_ite]
+            rw [Finset.sum_ite_of_true, Finset.sum_ite_of_true]
+            · symm
+              apply Finset.sum_subset
+              · grind
+              · apply symm_mln_submodule.homogeneousComponent.eq_zero_ge_deg_p hp.hmln
+            · grind
+            · grind
+
+      rw[this]
+      simp
+
+      rw [Finset.sum_ite_of_true]
+      ·
+        rw [sum_range fun i ↦ (homogeneousComponent i) p]
+        apply Finset.sum_congr rfl
+        intro x hx
+
+        have := (Fin.castLEEmb hleq ) x
+        specialize h2 (Fin.castLEEmb hleq x)
+        have xval : (Fin.castLEEmb hleq) x = x.val := by aesop
+
+        simp [xval] at h2
+        obtain ⟨left, right⟩ := h2
+        rw[left]
+        unfold fn_to_p
+        simp
+        unfold coeffs_nsupp
+        simp
+
+
+        by_cases h_ne_ze : (homogeneousComponent ((Fin.castLEEmb hleq) x)) p ≠ 0
+        ·
+          -- nth_rw 1 [smul_right_inj ?_]
+          have := MvPolynomial.mlnSymm.khomogeneous_component_is_esymmk hp (k:= (Fin.castLEEmb hleq) x) (n:=n) h_ne_ze
+          rw[xval] at this
+          rw[← this]
+          simp
+        ·
+          push_neg at h_ne_ze
+          specialize right h_ne_ze
+          rw[← xval]
+          aesop
+
+      · grind
+
 
 end

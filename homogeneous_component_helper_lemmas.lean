@@ -13,7 +13,7 @@ import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 
-import MyProject.symm_mln_vectorspace_defs
+import MyProject.symm_mln_submodule_defs
 
 /-
 Description: This file [finish]
@@ -66,6 +66,7 @@ lemma Finsupp.eq_deg_iff_perm_inv
       replace hcardy : ∑ i ∈ y.support, y i = #y.support := by grind
 
       /- Now let's prove the claim -/
+
       apply Iff.intro
       ·
         intro h
@@ -256,7 +257,7 @@ lemma MvPolynomial.mlnSymm.homogeneousComponent_eq_coeffs
       exact this hτ
 
 
-lemma MvPolynomial.mlnSymm.homogeneousComponent_eq_C_mul_esymm
+lemma MvPolynomial.mlnSymm.homogeneousComponent_eq_C_mul
     {n : ℕ}
     (p : MvPolynomial (Fin n) ℝ)
     (hp : p ∈ symm_mln_vector_space n)
@@ -445,11 +446,20 @@ n indices, τ ∈ Sₙ, we have v ∈ HomogeneousCompₖ (p) iff  R_τ (v) ∈ H
       specialize hp_symm τ
       aesop
 
-/-
-have : (homogeneousComponent ↑k) (∑ x ∈ p.support, (MvPolynomial.monomial x) 1) =
-   ∑ d ∈ {m ∈ p.support | m.degree = k.val}, (monomial d) (1 : ℝ)  := by simp [map_sum,homogeneousComponent_apply, support_monomial,
-    Finset.sum_filter, coeff_monomial]
--/
+  /- Every exponent vector (bit vector) in p has hamming weight equal to
+  the cardinality of its support. -/
+lemma symm_mln_submodule.homogeneousComponent.mln_n_card
+  {n : ℕ}
+  {p : MvPolynomial (Fin n) ℝ}
+  (hmln : p ∈ restrictDegree (Fin n) ℝ 1)
+  : ∀ m ∈ p.support,  (∑ i ∈ m.support, m i) = m.support.card := by
+
+      intro m hm
+      rw [Finset.card_eq_sum_ones m.support]
+      apply Finset.sum_congr
+      rfl
+      apply hbit hmln
+      exact hm
 
 /- The kth homogeneous component of polynomial p that is multilinear, symmetric
 and with bit value coefficients, is exactly equal to kth elementary symmetric polynomial. -/
@@ -477,13 +487,7 @@ theorem MvPolynomial.mlnSymm.khomogeneous_component_is_esymmk
   /- Every exponent vector (bit vector) in p has hamming weight equal to
   the cardinality of its support. -/
   have hcard : ∀ m ∈ p.support,
-      (∑ i ∈ m.support, m i) = m.support.card := by
-      intro m hm
-      rw [Finset.card_eq_sum_ones m.support]
-      apply Finset.sum_congr
-      rfl
-      apply hbit hp_mln
-      exact hm
+      (∑ i ∈ m.support, m i) = m.support.card := symm_mln_submodule.homogeneousComponent.mln_n_card hp_mln
 
 
   /- We now prove the claim by showing there is bijection between the monomials in
@@ -553,11 +557,82 @@ theorem MvPolynomial.mlnSymm.khomogeneous_component_is_esymmk
       case isFalse hnze =>
         have hbit : ∀ m ∈ p.support, ∀ i ∈ m.support, m i = 1 := fun x hx => hbit hp_mln hx
         aesop
-        -- simp_all only [symm_mln_vector_space, Submodule.mem_mk, AddSubmonoid.mem_mk,
-          -- AddSubsemigroup.mem_mk, mem_ofPred_eq, map_sum, mem_support_iff, ne_eq, not_false_eq_true,
-          -- Finsupp.mem_support_iff, one_ne_zero, pow_one]
 
 
     rw[←this]
     rw[MvPolynomial.prod_X_pow]
     aesop
+
+@[aesop safe apply]
+lemma symm_mln_submodule.mln_deg_leq_n
+  {n : ℕ}
+  {p : MvPolynomial (Fin n) ℝ}
+  (hmln : p ∈ restrictDegree (Fin n) ℝ 1)
+  : ∀ m ∈ p.support, m.degree ≤  n := by
+        intro m hm
+
+        have : m.degree = m.support.card := by
+          have := hbit hmln hm
+          have hcardy : (∑ i ∈ m.support, m i) = m.support.card := by
+              rw [Finset.card_eq_sum_ones m.support]
+              apply Finset.sum_congr
+              grind
+              exact this
+          aesop
+
+        rw[this]
+        apply card_finset_fin_le
+
+/- If a polynomial is multilinear, then it's total degree is no more than then the
+number of variables. -/
+@[aesop safe apply]
+lemma symm_mln_submodule.max_degree_leq_n
+  {n : ℕ}
+  {p : MvPolynomial (Fin n) ℝ}
+  (hmln : p ∈ restrictDegree (Fin n) ℝ 1)
+  : p.totalDegree ≤ n := by
+  have : ∀ m ∈ p.support, m.degree ≤  n := symm_mln_submodule.mln_deg_leq_n hmln
+  aesop
+  unfold totalDegree
+  simp_all only [not_false_eq_true, Finset.sup_le_iff, MvPolynomial.mem_support_iff, ne_eq]
+  intro x hx
+  push_neg at hx
+  apply this x hx
+
+@[simp, aesop safe apply]
+/- The kth homogeneous component of polynomial p is zero for any k greater than the degree of p. -/
+lemma symm_mln_submodule.homogeneousComponent.eq_zero_ge_deg_p
+  {n : ℕ}
+  {p : MvPolynomial (Fin n) ℝ}
+  (hmln : p ∈ restrictDegree (Fin n) ℝ 1)
+  : ∀ k ∈ Finset.range (n + 1), k ∉ (Finset.range (p.totalDegree + 1)) → (homogeneousComponent k) p = 0 := by
+    /- Assume k ∈ {0,1, …, n}, but k ∉ {0,1 …, deg (p)}-/
+    intro k mem_n ne_mem_pdeg
+
+    /- The kth homeneous component of polynomial p is the zero polynomial.
+    whenever for any k > deg (p).
+    -/
+    apply homogeneousComponent_eq_zero
+
+    /- By assumption k > deg (p). -/
+    rw [Finset.mem_range] at ne_mem_pdeg
+    push_neg at ne_mem_pdeg
+    exact add_one_le_iff.mp ne_mem_pdeg
+
+
+/- Any multilinear polynomial with n variables can be expanded as a sum of n
+distinct homogeneous components. -/
+@[aesop safe apply]
+lemma symm_mln_submodule.homogeneousComponent.mln_n_components
+  {n : ℕ}
+  {p : MvPolynomial (Fin n) ℝ}
+  (hmln : p ∈ restrictDegree (Fin n) ℝ 1)
+  : p = ∑ k : Fin (n + 1), homogeneousComponent k p  := by
+
+    /- The left hand side, p, can be expanded as a sum over Deg (p) + 1 distinct homComps. -/
+    conv => lhs; rw[← sum_homogeneousComponent p]
+
+    /- The lhs sum can be extended to a sum over 0 < i < n. This is exactly
+    equal to the right hand side. This completes the proof.  -/
+    rw[Finset.sum_subset (fun x hx => by aesop; grw [hx]; apply symm_mln_submodule.max_degree_leq_n hmln) (symm_mln_submodule.homogeneousComponent.eq_zero_ge_deg_p hmln)]
+    rw [sum_range fun i ↦ (homogeneousComponent i) p]

@@ -44,8 +44,11 @@ import Mathlib.Data.Fintype.Fin
 import Mathlib.Algebra.Notation.Indicator
 import Mathlib.Data.Finsupp.Defs
 import Mathlib.Data.Finsupp.Fintype
-import MyProject.multlinear_symmetric_expansion
-import MyProject.multlinear_symmetric_expansion
+
+import MyProject.symm_mln_submodule_basis
+import MyProject.symm_mln_submodule_defs
+
+
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Analysis.Normed.Group.Defs
@@ -478,7 +481,8 @@ theorem mlsym_exists_univariate
   /-(1) Since p is ML and Sym, it can be expanded in terms of elementary symmetric polynomials.
   In particular, there are {a₁, …, aₙ} such that p = ∑ aₖ eₖ where eₖ is the kth
   symmetric polynomial -/
-  obtain ⟨a, hp_as_esym⟩ := mlSym_sum_expansion (n := n) P.totalDegree P hsym hml rfl
+  obtain ⟨a, hp_as_esym⟩ := symm_mln_submodule.mlSym_sum_expansion (n := n) P ⟨hsym, hml⟩
+  
 
 
   /-(2) Existential witness and witness proof that each symmetric polynomial eₖ in n
