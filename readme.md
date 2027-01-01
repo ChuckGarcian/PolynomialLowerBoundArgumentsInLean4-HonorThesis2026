@@ -19,6 +19,6 @@
 
 ## Symmetrization dependency graph
 
-[![Lemma dependency graph](project_pretty.png)](project_pretty.pdf)
+[![Lemma dependency graph](lemma_graph.png)](lemma_graph.png)
 
 This graph shows the dependencies of the Minsky-Papert symmetrization lemma and the basis result for the vector space of symmetric multilinear polynomials.p
