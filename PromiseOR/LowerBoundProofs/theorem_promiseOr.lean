@@ -196,7 +196,7 @@ theorem main_promise_or_lower_bound
 
       /- In particular, by mean value theorem, there is α ∈ ℝ such that
       0 < α < 1 and α satisfies dQ/dx (α) = Q(1) - Q(0). -/
-      obtain ⟨α, hα⟩ := exists_deriv_eq_slope (f := Q.eval)
+      obtain ⟨α, hα⟩ := exists_deriv_eq_slope (f   := Q.eval)
                                               (hab := by norm_num)
                                               (hfc := Q.continuousOn (s := Set.Icc 0 1))
                                               (hfd := Q.differentiableOn (s := Set.Ioo 0 1))
