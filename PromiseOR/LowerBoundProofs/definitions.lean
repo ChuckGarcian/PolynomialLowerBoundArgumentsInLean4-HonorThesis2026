@@ -2,8 +2,8 @@ import Mathlib.InformationTheory.Hamming
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Topology.Continuous
 
-import MyProject.src.Symmetrization.minsky_papert_symmetrization
-import MyProject.src.Approximation.markov_brothers_corollary
+import PromiseOR.Symmetrization.minsky_papert_symmetrization
+import PromiseOR.Approximation.markov_brothers_corollary
 
 /- ******** Promise OR ******** -/
 

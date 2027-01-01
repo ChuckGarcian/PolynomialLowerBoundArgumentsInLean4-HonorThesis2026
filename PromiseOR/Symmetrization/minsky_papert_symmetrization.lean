@@ -1,8 +1,8 @@
 import Mathlib.InformationTheory.Hamming
 import Mathlib.RingTheory.Binomial
 
-import MyProject.src.Symmetrization.symm_mln_submodule_basis
-import MyProject.src.Symmetrization.symm_mln_submodule_defs
+import PromiseOR.Symmetrization.symm_mln_submodule_basis
+import PromiseOR.Symmetrization.symm_mln_submodule_defs
 
 open Finsupp Fintype
 open Nat hiding log

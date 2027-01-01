@@ -13,7 +13,7 @@ import Mathlib.InformationTheory.Hamming
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Topology.Continuous
 
-import MyProject.src.Symmetrization.minsky_papert_symmetrization
+import PromiseOR.Symmetrization.minsky_papert_symmetrization
 import MyProject.AlternatingSignImpliesRoots
 
 noncomputable section
