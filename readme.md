@@ -80,7 +80,7 @@ Proof successfully reproduced and verified.bash verify.sh
 
 [![Lemma dependency graph](lemma_graph.png)](lemma_graph.png)
 
-This graph shows the dependencies of the $\mathsf{PromiseOR}$ quantum query complexity lower bound. Directed edges depict when a lemma invokes another lemma. Thus, we can see that the proof of $\mathsf{PromiseOR}$ depends on two results: (1) Minsky-Papert symmetrization and (2) the Markov brothers' corollary. Green boxes depict the proof for the vector space of symmetric multilinear polynomials, which, in turn, feeds into the symmetric elementary polynomial expansion lemma (purple) necessary for Minsky-Papert (blue).
+This graph shows the dependencies of the $\mathsf{PromiseOR}$ quantum query complexity lower bound. Directed edges depict when a lemma invokes another lemma. Thus, we can see that the proof of $\mathsf{PromiseOR}$ depends on two results: (1) Minsky-Papert univariate reduction technique/lemma and (2) the Markov brothers' corollary. Green boxes depict the proof for the vector space of symmetric multilinear polynomials, which, in turn, feeds into the symmetric elementary polynomial expansion lemma (purple) necessary for Minsky-Papert reduction (blue).
 
 ## Source Directory Contents
 
