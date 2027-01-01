@@ -149,8 +149,8 @@ noncomputable section
 
 variable (n : ℕ)
 
-/- If P is a polynomial such that P approximates Promise-OR, then P has degree at
-least √n/2. -/
+/- If P is a symmetric-multilinear polynomial such that P approximates
+Promise-OR, then P has degree at least √n/2. -/
 theorem main_promise_or_lower_bound
   /- Given -/
   {n : ℕ}
@@ -165,10 +165,10 @@ theorem main_promise_or_lower_bound
   √n/2 ≤ P.totalDegree := by
 
   /- FACT 1: Since P is a multilinear, symmetric multivariate polynomial, by the
-  Minsky-Papert lemma, we obtain q ∈ ℝ[X] such that q agrees with P on Boolean
-  inputs and such that deg(q) ≤ deg(P). -/
-  obtain ⟨q, hsymm_uni⟩ := mlsym_exists_univariate hp
-  have FACT1_q_deg_lower_bound_p : q.natDegree ≤ P.totalDegree := hsymm_uni.degree_lower_bound
+  Minsky-Papert lemma, we obtain Q ∈ ℝ[X] such that Q agrees with P on Boolean
+  inputs and such that deg(Q) ≤ deg(P). -/
+  obtain ⟨Q, hsymm_uni⟩ := mlsym_exists_univariate hp
+  have FACT1_q_deg_lower_bound_p : Q.natDegree ≤ P.totalDegree := hsymm_uni.degree_lower_bound
 
   /- Moreover, since P is bounded and approximates PromiseOR, Q is bounded and
   approximates PromiseOR. -/
@@ -179,18 +179,18 @@ theorem main_promise_or_lower_bound
 
   /- The derivative magnitude of the polynomial function of Q, |dQ/dx (x)|,
   obtains a maximum on the interval [0, n]; call it c. -/
-  let dQ_dx :=  q.derivative.eval
+  let dQ_dx :=  Q.derivative.eval
   obtain ⟨c, hc_in_set, hc_is_max⟩ := IsCompact.exists_isMaxOn (α    := ℝ)
                                                                (β    := ℝ)
                                                                (s    := Set.Icc 0 n)
                                                                (hs   := isCompact_Icc)
                                                                (ne_s := by refine ⟨0, le_refl 0, ?_⟩; positivity)
                                                                (f    := |dQ_dx|)
-                                                               (hf   := by apply ContinuousOn.abs; exact q.derivative.continuousOn)
+                                                               (hf   := by apply ContinuousOn.abs; exact Q.derivative.continuousOn)
 
   /- FACT 2: Therefore, by the Markov brothers' inequality corollary, the
   degree of Q is bounded below by this maximum c. -/
-  have FACT2_q_deg_lower_bound_mkv : q.natDegree ≥ √((n * |dQ_dx c|) / (1 + |dQ_dx c|)) :=
+  have FACT2_q_deg_lower_bound_mkv : Q.natDegree ≥ √((n * |dQ_dx c|) / (1 + |dQ_dx c|)) :=
                                 markov_inequality_cor (hp_bounded   := hq_bounded)
                                                       (hc_arg       := hc_in_set)
                                                       (hc_is_max    := hc_is_max)
@@ -204,10 +204,10 @@ theorem main_promise_or_lower_bound
 
       /- In particular, by mean value theorem, there is α ∈ ℝ such that
       0 < α < 1 and α satisfies dQ/dx (α) = Q(1) - Q(0). -/
-      obtain ⟨α, hα⟩ := exists_deriv_eq_slope (f := q.eval)
+      obtain ⟨α, hα⟩ := exists_deriv_eq_slope (f := Q.eval)
                                               (hab := by norm_num)
-                                              (hfc := q.continuousOn (s := Set.Icc 0 1))
-                                              (hfd := q.differentiableOn (s := Set.Ioo 0 1))
+                                              (hfc := Q.continuousOn (s := Set.Icc 0 1))
+                                              (hfd := Q.differentiableOn (s := Set.Ioo 0 1))
 
 
       /- Moreover, since Q approximates PromiseOR, dQ/dx (α) ≥ ⅔ - ⅓ = ⅓. -/
@@ -243,5 +243,5 @@ theorem main_promise_or_lower_bound
   /- Putting this all together, we get the claim. -/
   calc
     √n / 2   ≤  √ (n * |dQ_dx c| / (1 + |dQ_dx c|)) := by simpa using FACT3_hc_lower_bound
-    _        ≤ q.natDegree                          := by simpa using FACT2_q_deg_lower_bound_mkv
+    _        ≤ Q.natDegree                          := by simpa using FACT2_q_deg_lower_bound_mkv
     _        ≤ P.totalDegree                        := by simpa using FACT1_q_deg_lower_bound_p

@@ -16,9 +16,7 @@ noncomputable section
 
 /- ******** Counting Lemmas ******** -/
 
-def F {n : ℕ} (S : Finset (Fin n)) (g : Fin n → ℕ) : ℕ := ∏ x ∈ S, g x
-
-lemma lma_subset
+lemma filter_subset_of_parent
     {n : Nat}
     (T : Finset (Finset (Fin n)))
     (x : Fin n → ℕ)
@@ -32,7 +30,7 @@ lemma lma_subset
   rw [mem_filter] at hx
   exact hx.left
 
-lemma lma_split_sum
+lemma sum_eq_sdiff_sum_add_filter_sum
     {n : Nat}
     (T : Finset (Finset (Fin n)))
     (x : Fin n → ℕ)
@@ -42,9 +40,9 @@ lemma lma_split_sum
       (∑ s ∈ (T \ A), ∏ i ∈ s, x i) + (∑ s ∈ A, ∏ i ∈ s, x i) := by
   apply symm
   apply Finset.sum_sdiff
-  apply lma_subset; repeat' assumption
+  apply filter_subset_of_parent; repeat' assumption
 
-lemma lma_A_one
+lemma prod_eq_one_of_filter_all_one
     {n : Nat}
     (T : Finset (Finset (Fin n)))
     (x : Fin n → ℕ)
@@ -77,7 +75,7 @@ lemma lma_A_one
 
     exact Nat.le_of_eq (congrArg card (id (Eq.symm ha)))
 
-lemma lma_TdiffA_ze
+lemma prod_eq_zero_of_not_all_one
     {n : Nat}
     (T : Finset (Finset (Fin n)))
     (A : Finset (Finset (Fin n)))
@@ -95,7 +93,7 @@ lemma lma_TdiffA_ze
   exact ⟨hx.1, fun i hi =>
     (hg i).resolve_left (Finset.prod_ne_zero_iff.mp h i hi)⟩
 
-lemma lma0
+lemma sum_split_zero_one_parts
     {n : Nat}
     (T : Finset (Finset (Fin n)))
     (x : Fin n → Nat)
@@ -106,16 +104,16 @@ lemma lma0
       (∑ s₂ ∈ A, 1) + (∑ s₁ ∈ (T \ A), 0) := by
   /- Let's first prove that -/
   have hs₁ : ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, x i = ∑ s₁ ∈ T \ A, 0 := by
-    exact lma_TdiffA_ze T A x hx ha
+    exact prod_eq_zero_of_not_all_one T A x hx ha
   have hs₂ : ∑ s₂ ∈ A, ∏ i ∈ s₂, x i = ∑ s₂ ∈ A, 1 := by
-    exact lma_A_one T x A ha
+    exact prod_eq_one_of_filter_all_one T x A ha
 
   /- Using the above, we get -/
   rw [hs₁]
   rw [hs₂]
   simp
 
-lemma lma1
+lemma sum_split_eq_filter_card
     {n : Nat}
     (T : Finset (Finset (Fin n)))
     (x : Fin n → Nat)
@@ -127,13 +125,13 @@ lemma lma1
   calc
     ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, x i + ∑ s₂ ∈ A, ∏ i ∈ s₂, x i =
         (∑ s₂ ∈ A, 1) + (∑ s₁ ∈ (T \ A), 0) := by
-      apply lma0 T x hx A ha
+      apply sum_split_zero_one_parts T x hx A ha
     _ = (∑ s₂ ∈ A, 1) + 0 := by rw [sum_const_zero]
     _ = ∑ s₂ ∈ A, 1 := by simp
 
 /- The nth symmetric polynomial evaluation equals the cardinality of a set A, where A
 is the set containing xᵢ iff xᵢ ≠ 0 -/
-lemma lma_main0
+lemma sum_prod_eq_filter_card
     (n : Nat)
     (T : Finset (Finset (Fin n)))
     (x : Fin n → Nat)
@@ -143,14 +141,15 @@ lemma lma_main0
     ∑ s ∈ T, ∏ y ∈ s, x y = ∑ s₂ ∈ A, 1 := by
   have : ∑ s ∈ T, ∏ i ∈ s, x i =
       ∑ s₁ ∈ T \ A, ∏ i ∈ s₁, x i + ∑ s₂ ∈ A, ∏ i ∈ s₂, x i := by
-    apply lma_split_sum T x A ha
+    apply sum_eq_sdiff_sum_add_filter_sum T x A ha
 
   rw [this]
-  apply lma1
+  apply sum_split_eq_filter_card
   repeat' assumption
 
-/- Lemma: The sum of all -/
-lemma lma_main1
+/- The kth elementary symmetric function evaluated at a bit vector
+equals the hamming weight choose k. -/
+lemma sum_prod_powersetCard_eq_choose_hammingNorm
     {n : ℕ}
     (k : ℕ)
     (x : Fin n → ℕ)
@@ -193,7 +192,7 @@ lemma lma_main1
   have hA : S.powersetCard k = A :=
     Finset.Subset.antisymm hforward hbackward
 
-  have h := lma_main0 n (Finset.univ.powersetCard k) x hx
+  have h := sum_prod_eq_filter_card n (Finset.univ.powersetCard k) x hx
     (S.powersetCard k) hA
 
   rw [Finset.sum_const, smul_eq_mul, mul_one, Finset.card_powersetCard] at h
@@ -257,7 +256,7 @@ lemma esymm_counting_identity
 
   /- Use the fact that e_k (x) = comb(|x|, k) ∈ ℕ, then cast the result to ℝ. -/
   have hcount := congrArg (fun m : ℕ => (m : ℝ))
-    (lma_main1 k x_cast_nat hx_cast)
+    (sum_prod_powersetCard_eq_choose_hammingNorm k x_cast_nat hx_cast)
 
   /- By (1) and (2), substitute the ℕ types in 'hcount' with their ℝ
   cast counterparts. -/
