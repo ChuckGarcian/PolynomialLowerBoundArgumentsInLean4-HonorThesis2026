@@ -2,7 +2,7 @@
 
 Following [Beals et al. (2001)](https://arxiv.org/abs/quant-ph/9802049), this project formalizes a proof of a lower bound on the quantum query complexity of the $\mathsf{PromiseOR}$ function using the polynomial method.
 
-Namely, the formalization proves that any multivariate polynomial in the vector space of symmetric multilinear polynomials that approximately represents $\operatorname{PromiseOR}$ has a degree lower bound of $\frac{\sqrt{n}}{2}$. Following Beals et al., the query complexity lower bound is then $\frac{\sqrt{n}}{4}$.
+Namely, the formalization proves that any multivariate polynomial in the vector space of symmetric multilinear polynomials that approximately represents $\mathsf{PromiseOR}$ has a degree lower bound of $\frac{\sqrt{n}}{2}$. Following Beals et al., the query complexity lower bound is then $\frac{\sqrt{n}}{4}$.
 
 The proof is in [theorem_promiseOr.lean](PromiseOR/LowerBoundProofs/theorem_promiseOr.lean), and the other primary contributions are as follows:
 
